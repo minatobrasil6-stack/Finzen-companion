@@ -236,6 +236,16 @@ section[data-testid="stSidebar"] {{
 # ============================================================
 STRIPE_PAYMENT_LINK = "https://checkout.wompi.co/l/VPOS_nhu0oQ"
 
+# ============================================================
+# DECISIÓN DE NEGOCIO: por ahora FinZen es 100% gratis para todos, para
+# generar confianza y atraer usuarios antes de activar cobros. Este único
+# interruptor controla todo — cuando decidas monetizar, cámbialo a False y
+# TODA la lógica de "Pro" que ya está construida (presupuestos, metas,
+# patrimonio, hogares compartidos, contexto económico) vuelve a funcionar
+# tal cual, sin tener que reconstruir nada.
+# ============================================================
+APP_GRATIS_TEMPORALMENTE = True
+
 CATEGORIAS_DEFECTO = [
     ("Supermercado", "gasto"),
     ("Restaurantes", "gasto"),
@@ -474,9 +484,91 @@ def recomendacion_fondo_emergencia(señales, gasto_mensual_promedio, ahorro_actu
 # encuentra CUALQUIER cargo recurrente en TUS datos reales: agrupa por
 # descripción normalizada, exige que aparezca en al menos 2 meses distintos con
 # montos similares (±15%), y estima si es mensual consecutivo o irregular.
-# Detecta suscripciones que no están en ninguna lista predefinida.
 # ============================================================
-def detectar_recurrentes(df_tx, gasto_categorias):
+# RESUMEN MENSUAL AUTOMÁTICO + RECOMENDACIONES
+# Se genera solo (no requiere que nadie lo pida) apenas hay datos de un mes
+# cerrado. Las recomendaciones son reglas simples y transparentes sobre TUS
+# propios datos — no un modelo de "IA" opaco, y en ningún caso sugieren qué
+# comprar/vender o dónde invertir (coherente con la pestaña Legal).
+# ============================================================
+def generar_resumen_mensual(df_tx, df_cat, periodo_mes):
+    """Calcula el resumen de UN mes específico (pd.Period) + una lista de
+    recomendaciones accionables basadas en patrones reales del usuario."""
+    if df_tx.empty:
+        return None
+
+    df = df_tx.copy()
+    df["mes"] = df["fecha"].dt.to_period("M")
+    gasto_cats = set(df_cat[df_cat["tipo"] == "gasto"]["name"]) if not df_cat.empty else set()
+    ingreso_cats = set(df_cat[df_cat["tipo"] == "ingreso"]["name"]) if not df_cat.empty else set()
+
+    df_mes = df[df["mes"] == periodo_mes]
+    if df_mes.empty:
+        return None
+
+    gasto_mask = df_mes["categoria"].isin(gasto_cats) if gasto_cats else df_mes["monto"] < 0
+    ingreso_mask = df_mes["categoria"].isin(ingreso_cats) if ingreso_cats else df_mes["monto"] > 0
+
+    total_gasto = -df_mes.loc[gasto_mask, "monto"].sum()
+    total_ingreso = df_mes.loc[ingreso_mask, "monto"].sum()
+    balance = total_ingreso - total_gasto
+    tasa_ahorro = (balance / total_ingreso) if total_ingreso > 0 else 0
+
+    gasto_por_categoria = df_mes[gasto_mask].groupby("categoria")["monto"].sum().abs().sort_values(ascending=False)
+
+    # Comparación con el mes anterior (mismo criterio para cada categoría)
+    mes_anterior = periodo_mes - 1
+    df_mes_ant = df[df["mes"] == mes_anterior]
+    gasto_ant_mask = df_mes_ant["categoria"].isin(gasto_cats) if gasto_cats else df_mes_ant["monto"] < 0
+    gasto_por_categoria_ant = df_mes_ant[gasto_ant_mask].groupby("categoria")["monto"].sum().abs() if not df_mes_ant.empty else pd.Series(dtype=float)
+
+    recomendaciones = []
+
+    # 1. Categorías que subieron fuerte vs el mes anterior (≥25%)
+    for cat, monto in gasto_por_categoria.items():
+        anterior = gasto_por_categoria_ant.get(cat, 0)
+        if anterior > 0:
+            cambio = (monto / anterior - 1) * 100
+            if cambio >= 25:
+                recomendaciones.append(f"{icono_categoria(cat)} **{cat}** subió {cambio:.0f}% respecto al mes anterior (de {dinero(anterior)} a {dinero(monto)}). Vale la pena revisar qué cambió.")
+
+    # 2. Categorías que superaron su presupuesto asignado
+    if not df_cat.empty:
+        presupuestos = df_cat[(df_cat["tipo"] == "gasto") & df_cat["presupuesto_mensual"].notna() & (df_cat["presupuesto_mensual"] > 0)]
+        for _, fila in presupuestos.iterrows():
+            gastado = gasto_por_categoria.get(fila["name"], 0)
+            if gastado > fila["presupuesto_mensual"]:
+                exceso = gastado - fila["presupuesto_mensual"]
+                recomendaciones.append(f"{icono_categoria(fila['name'])} Te pasaste del presupuesto de **{fila['name']}** por {dinero(exceso)}.")
+
+    # 3. Regla 50/30/20 como referencia (no como obligación)
+    if total_ingreso > 0:
+        pct_gasto = (total_gasto / total_ingreso) * 100
+        if tasa_ahorro < 0.20:
+            recomendaciones.append(f"Ahorraste {tasa_ahorro*100:.0f}% de tus ingresos. La referencia común (regla 50/30/20) sugiere apuntar a 20% — no es obligatorio, pero es un buen punto de comparación.")
+
+    # 4. Recurrentes/suscripciones detectadas hasta ese mes
+    recurrentes = detectar_recurrentes(df[df["mes"] <= periodo_mes], gasto_cats)
+    if recurrentes:
+        total_recurrente = sum(r["monto_promedio"] for r in recurrentes)
+        if total_recurrente / max(total_gasto, 1) > 0.15:
+            recomendaciones.append(f"Tus cargos recurrentes suman ~{dinero(total_recurrente)}/mes — más del 15% de tu gasto total. Revisa la pestaña 🔍 Auditoría para ver cuáles siguen valiendo la pena.")
+
+    if not recomendaciones:
+        recomendaciones.append("Sin alertas puntuales este mes — tus categorías se mantuvieron parecidas al mes anterior y dentro de presupuesto. 🎉")
+
+    return {
+        "periodo": periodo_mes,
+        "total_gasto": total_gasto,
+        "total_ingreso": total_ingreso,
+        "balance": balance,
+        "tasa_ahorro": tasa_ahorro,
+        "categoria_top": (gasto_por_categoria.index[0], gasto_por_categoria.iloc[0]) if not gasto_por_categoria.empty else None,
+        "gasto_por_categoria": gasto_por_categoria,
+        "recomendaciones": recomendaciones,
+    }
+
+
     if df_tx.empty:
         return []
     df = df_tx[df_tx["categoria"].isin(gasto_categorias)].copy() if gasto_categorias else df_tx[df_tx["monto"] < 0].copy()
@@ -628,6 +720,27 @@ def guardar_perfil(email, nombre, foto):
         return True, None
     except Exception as e:
         return False, str(e)
+
+
+def obtener_ultimo_resumen_visto(email):
+    if not supabase:
+        return None
+    try:
+        res = supabase.table("subscriptions").select("ultimo_resumen_visto").eq("user_email", email).execute()
+        if res.data:
+            return res.data[0].get("ultimo_resumen_visto")
+    except Exception:
+        pass
+    return None
+
+
+def marcar_resumen_visto(email, periodo_str):
+    if not supabase:
+        return
+    try:
+        supabase.table("subscriptions").update({"ultimo_resumen_visto": periodo_str}).eq("user_email", email).execute()
+    except Exception:
+        pass
 
 
 def asegurar_categorias_defecto(email):
@@ -882,6 +995,8 @@ else:
 
     if es_administrador():
         badge = '<span class="admin-badge">ADMIN</span>'
+    elif APP_GRATIS_TEMPORALMENTE:
+        badge = '<span class="pro-badge">🎉 ACCESO COMPLETO GRATIS</span>'
     elif st.session_state["plan"] == "pro":
         badge = '<span class="pro-badge">PRO</span>'
     else:
@@ -915,7 +1030,8 @@ else:
                 st.success("Perfil actualizado con éxito.")
             st.rerun()
 
-    if st.session_state["plan"] != "pro" and not es_administrador():
+    # El botón de pago solo se muestra si se desactiva APP_GRATIS_TEMPORALMENTE
+    if not APP_GRATIS_TEMPORALMENTE and st.session_state["plan"] != "pro" and not es_administrador():
         st.markdown(
             f"""
 <a href="{STRIPE_PAYMENT_LINK}" target="_blank"
@@ -970,7 +1086,7 @@ if not st.session_state["user"]:
     st.stop()
 
 email = st.session_state["user"]
-es_pro = st.session_state["plan"] == "pro" or es_administrador()
+es_pro = True if APP_GRATIS_TEMPORALMENTE else (st.session_state["plan"] == "pro" or es_administrador())
 hogar = obtener_hogar(email) if supabase else None
 
 # ============================================================
@@ -1019,6 +1135,47 @@ with tab1:
         df_tx = df_tx.copy()
         df_tx["mes"] = df_tx["fecha"].dt.to_period("M")
         mes_actual = hoy.to_period("M")
+
+        # ── RESUMEN MENSUAL AUTOMÁTICO ──
+        # Apenas hay datos de un mes ya cerrado (el anterior al actual), se
+        # genera el resumen solo — no hay que pedirlo. La primera vez que se ve
+        # cada mes aparece destacado; después queda disponible para consultarlo
+        # cuando quieras desde el selector de abajo.
+        mes_cerrado = mes_actual - 1
+        resumen_mes_cerrado = generar_resumen_mensual(df_tx, df_cat, mes_cerrado)
+        if resumen_mes_cerrado:
+            ya_visto = obtener_ultimo_resumen_visto(email)
+            if ya_visto != str(mes_cerrado):
+                st.markdown(f"### 🎉 Tu resumen de {mes_cerrado.strftime('%B %Y')} ya está listo")
+                with st.container():
+                    c1, c2, c3 = st.columns(3)
+                    c1.metric("Gastaste", dinero(resumen_mes_cerrado["total_gasto"]))
+                    c2.metric("Ingresaste", dinero(resumen_mes_cerrado["total_ingreso"]))
+                    c3.metric("Ahorraste", f"{resumen_mes_cerrado['tasa_ahorro']*100:.0f}%")
+                    st.markdown("#### 💡 Qué puedes mejorar")
+                    for rec in resumen_mes_cerrado["recomendaciones"]:
+                        st.markdown(f"- {rec}")
+                    if st.button("Entendido, marcar como visto", key="marcar_resumen_visto"):
+                        marcar_resumen_visto(email, str(mes_cerrado))
+                        st.rerun()
+                st.divider()
+
+        with st.expander("📅 Revisar el resumen de otro mes"):
+            meses_disponibles = sorted(df_tx["mes"].unique(), reverse=True)
+            if meses_disponibles:
+                mes_elegido = st.selectbox("Mes", meses_disponibles, format_func=lambda p: p.strftime("%B %Y"), key="selector_mes_resumen")
+                resumen_elegido = generar_resumen_mensual(df_tx, df_cat, mes_elegido)
+                if resumen_elegido:
+                    c1, c2, c3 = st.columns(3)
+                    c1.metric("Gastaste", dinero(resumen_elegido["total_gasto"]))
+                    c2.metric("Ingresaste", dinero(resumen_elegido["total_ingreso"]))
+                    c3.metric("Ahorraste", f"{resumen_elegido['tasa_ahorro']*100:.0f}%")
+                    st.markdown("**Recomendaciones de ese mes:**")
+                    for rec in resumen_elegido["recomendaciones"]:
+                        st.markdown(f"- {rec}")
+                else:
+                    st.caption("Sin datos suficientes para ese mes.")
+
         df_mes = df_tx[df_tx["mes"] == mes_actual]
 
         gasto_categorias = set(df_cat[df_cat["tipo"] == "gasto"]["name"]) if not df_cat.empty else set()
