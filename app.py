@@ -569,6 +569,14 @@ def generar_resumen_mensual(df_tx, df_cat, periodo_mes):
     }
 
 
+# ============================================================
+# DETECTOR ALGORÍTMICO DE GASTOS RECURRENTES / SUSCRIPCIONES
+# A diferencia de una lista fija de nombres de apps (Netflix, Spotify...), esto
+# encuentra CUALQUIER cargo recurrente en TUS datos reales: agrupa por
+# descripción normalizada, exige que aparezca en al menos 2 meses distintos con
+# montos similares (±15%), y estima si es mensual consecutivo o irregular.
+# ============================================================
+def detectar_recurrentes(df_tx, gasto_categorias):
     if df_tx.empty:
         return []
     df = df_tx[df_tx["categoria"].isin(gasto_categorias)].copy() if gasto_categorias else df_tx[df_tx["monto"] < 0].copy()
