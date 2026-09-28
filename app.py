@@ -272,6 +272,30 @@ REGLAS_CATEGORIZACION = {
 # ============================================================
 # MONEDA Y TIPO DE CAMBIO
 # ============================================================
+@st.cache_data(ttl=300, show_spinner=False)
+def _obtener_tipo_cambio_yahoo():
+    """Yahoo Finance publica el par USD/COP con la frecuencia real del mercado
+    de divisas (se actualiza varias veces por hora en horario de mercado) —
+    es la misma clase de fuente pública que ya usamos en Q-FSI para precios de
+    acciones, y se acerca mucho más a lo que muestra el conversor de Google
+    que la API de respaldo (que solo actualiza 1 vez al día). Caché de 5
+    minutos, no 15, porque esta fuente sí vale la pena refrescar seguido."""
+    r = requests.get(
+        "https://query1.finance.yahoo.com/v8/finance/chart/COP=X",
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"},
+        timeout=8,
+    )
+    r.raise_for_status()
+    data = r.json()
+    meta = data["chart"]["result"][0]["meta"]
+    precio = meta.get("regularMarketPrice")
+    if not precio or float(precio) <= 0:
+        raise ValueError("Yahoo Finance no devolvió un precio válido para COP=X")
+    marca_tiempo = meta.get("regularMarketTime")
+    fecha = pd.to_datetime(marca_tiempo, unit="s", utc=True) if marca_tiempo else pd.Timestamp.now(tz="UTC")
+    return float(precio), "Yahoo Finance (mercado)", fecha
+
+
 @st.cache_data(ttl=900, show_spinner=False)
 def _obtener_tipo_cambio_raw():
     """Separada de obtener_tipo_cambio_usd_cop() a propósito: si esta función
@@ -279,25 +303,29 @@ def _obtener_tipo_cambio_raw():
     retorno exitosos) — así una falla puntual de red no queda 'pegada' en caché
     durante 15 minutos. Antes, el try/except vivía DENTRO de la función
     cacheada, así que un solo fallo (ej. justo cuando la app despierta en
-    Streamlit Cloud) se guardaba en caché como si fuera el resultado real."""
+    Streamlit Cloud) se guardaba en caché como si fuera el resultado real.
+    Esta es el RESPALDO cuando Yahoo Finance falla — se actualiza 1 vez al
+    día, no en tiempo real."""
     r = requests.get("https://open.er-api.com/v6/latest/USD", timeout=10, headers={"User-Agent": "FinZen/1.0"})
     r.raise_for_status()
     data = r.json()
     cop = data.get("rates", {}).get("COP")
     if not cop or float(cop) <= 0:
         raise ValueError("La API respondió sin una tasa COP válida")
-    # "time_last_update_utc" es cuándo el PROVEEDOR actualizó el dato de verdad
-    # -- distinto de "ahora", que solo diría cuándo NOSOTROS lo consultamos.
-    # Esta fuente gratuita se actualiza 1 vez al día, no en tiempo real como
-    # Google Finance -- por eso puede diferir un poco del valor del momento.
     fecha_actualizacion = data.get("time_last_update_utc")
     fecha_parseada = pd.to_datetime(fecha_actualizacion, utc=True, errors="coerce") if fecha_actualizacion else pd.Timestamp.now()
-    return float(cop), "ExchangeRate-API", fecha_parseada
+    return float(cop), "ExchangeRate-API (respaldo diario)", fecha_parseada
 
 
 def obtener_tipo_cambio_usd_cop():
-    """Hasta 2 intentos reales (no cacheados) antes de rendirse — cubre el caso
-    de una falla transitoria de red en el primer intento."""
+    """Yahoo Finance primero (actualización de mercado, similar a Google) —
+    si falla dos veces, cae a la API de respaldo diaria — si esa también
+    falla dos veces, se rinde y se usa la tasa fija de emergencia."""
+    for _ in range(2):
+        try:
+            return _obtener_tipo_cambio_yahoo()
+        except Exception:
+            continue
     for _ in range(2):
         try:
             return _obtener_tipo_cambio_raw()
@@ -934,9 +962,12 @@ if moneda_nueva != st.session_state["moneda"]:
 if tc_usd_cop:
     etiqueta_fecha = fecha_fx.strftime("%d/%m %H:%M UTC") if fecha_fx is not None and not pd.isna(fecha_fx) else "fecha no disponible"
     st.sidebar.caption(f"1 USD ≈ {tc_usd_cop:,.2f} COP · actualizado {etiqueta_fecha}")
-    st.sidebar.caption("Fuente gratuita (ExchangeRate-API), se actualiza ~1 vez al día — no es en tiempo real como Google Finance. Para decisiones donde el centavo importe, verifica en tu banco.")
+    if fuente_fx and "mercado" in fuente_fx.lower():
+        st.sidebar.caption("Fuente: Yahoo Finance — se actualiza con la frecuencia real del mercado de divisas, similar al conversor de Google. Para decisiones donde el centavo importe, verifica en tu banco.")
+    else:
+        st.sidebar.caption("Fuente de respaldo (ExchangeRate-API) — se actualiza ~1 vez al día, no en tiempo real. Se usó porque la fuente principal no respondió en este momento.")
 else:
-    st.sidebar.caption(f"⚠️ 1 USD ≈ {TASA_RESPALDO_NO_EN_VIVO:,.2f} COP (tasa de respaldo — no se pudo consultar la API en este momento, este valor puede estar desactualizado)")
+    st.sidebar.caption(f"⚠️ 1 USD ≈ {TASA_RESPALDO_NO_EN_VIVO:,.2f} COP (tasa de respaldo fija — ninguna fuente en línea respondió en este momento, este valor puede estar desactualizado)")
 
 if not db_connected:
     st.sidebar.warning("⚠️ Sin conexión a base de datos. Configura Supabase en Secrets.")
@@ -1289,13 +1320,19 @@ with tab2:
 
     st.divider()
     st.markdown("#### Movimientos recientes")
-    st.caption("Edita fecha, categoría, descripción o monto directo en la tabla, o elimina una fila con 🗑️ — luego dale **Guardar cambios**. El monto se edita siempre en COP (independiente de tu moneda de visualización) para evitar diferencias de redondeo por tipo de cambio.")
+    st.caption(f"Los montos se muestran y se editan en **{st.session_state['moneda']}** (tu moneda seleccionada arriba). Edita fecha, categoría, descripción o monto directo en la tabla, o elimina una fila con 🗑️ — luego dale **Guardar cambios**.")
     if df_tx.empty:
         st.caption("Sin movimientos todavía.")
     else:
         todas_categorias_tabla = df_cat["name"].tolist() if not df_cat.empty else []
+        decimales_moneda = 2 if st.session_state["moneda"] == "USD" else 0
         df_editable = df_tx.sort_values("fecha", ascending=False).head(30)[["id", "fecha", "categoria", "descripcion", "monto"]].copy()
         df_editable["fecha"] = df_editable["fecha"].dt.date
+        # Se muestra en la moneda seleccionada, pero SIEMPRE se compara y se
+        # convierte contra este valor "mostrado" (no contra el COP crudo) --
+        # así evitamos el mismo bug de redondeo por tipo de cambio que ya
+        # corregimos antes en los presupuestos.
+        df_editable["monto"] = df_editable["monto"].apply(lambda m: round(a_moneda(m), decimales_moneda))
 
         df_editado = st.data_editor(
             df_editable,
@@ -1305,7 +1342,7 @@ with tab2:
                 "fecha": st.column_config.DateColumn("Fecha"),
                 "categoria": st.column_config.SelectboxColumn("Categoría", options=todas_categorias_tabla),
                 "descripcion": st.column_config.TextColumn("Descripción"),
-                "monto": st.column_config.NumberColumn("Monto (COP)", format="%.0f", help="Negativo = gasto, positivo = ingreso"),
+                "monto": st.column_config.NumberColumn(f"Monto ({st.session_state['moneda']})", format=f"%.{decimales_moneda}f", help="Negativo = gasto, positivo = ingreso"),
             },
             num_rows="dynamic", use_container_width=True, hide_index=True, key="editor_movimientos_tab2",
         )
@@ -1330,8 +1367,8 @@ with tab2:
                     continue
                 orig = original.iloc[0]
                 cambios = {}
-                if float(fila["monto"]) != float(orig["monto"]):
-                    cambios["monto"] = float(fila["monto"])
+                if abs(float(fila["monto"]) - float(orig["monto"])) > (0.001 if decimales_moneda else 0.5):
+                    cambios["monto"] = a_cop(float(fila["monto"]))  # convertir de vuelta a COP para guardar
                 if fila["categoria"] != orig["categoria"]:
                     cambios["categoria"] = fila["categoria"]
                 if fila["descripcion"] != orig["descripcion"]:
