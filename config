@@ -1,2 +1,10 @@
-[server]
-enableStaticServing = true
+[theme]
+base = "light"
+primaryColor = "#0E5A45"
+backgroundColor = "#F3F6F4"
+secondaryBackgroundColor = "#E6EDE9"
+textColor = "#13231D"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
