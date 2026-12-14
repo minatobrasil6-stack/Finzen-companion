@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 import io
 import math
 import requests
+import html
 from datetime import date, datetime, timedelta
 
 # ============================================================
@@ -24,7 +25,7 @@ st.set_page_config(
     page_title="FinZen | La Herramienta Financiera Definitiva",
     layout="wide",
     page_icon="🌱",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 # ============================================================
@@ -55,23 +56,42 @@ def es_administrador():
 # ============================================================
 # DISEÑO Y ESTILOS AVANZADOS
 # ============================================================
-PAPEL = "#FAF7F1"
+# ── Plan de diseño ─────────────────────────────────────────────
+# Idea: una pantalla que responde primero "¿cuánto puedo gastar hoy?".
+# Un solo bloque de color pleno (verde selva) en todo el Resumen: el número
+# "Disponible este mes". El resto es papel claro, líneas finas y tipografía.
+# Sin degradados, sin sombras, sin animaciones; botón sólido solo para la acción principal.
+FONDO = "#F3F6F4"        # gris verdoso muy claro
 TARJETA = "#FFFFFF"
-BORDE = "#E7E0D4"
-TEXTO = "#2B2620"
-TEXTO_SUAVE = "#7A7266"
-PINO = "#1F4D3D"
-PINO_CLARO = "#2E6B54"
-PINO_OSCURO = "#153A2D"
-CORAL = "#E8734A"
-SALVIA = "#7FB69E"
-ARENA = "#F1E9D8"
-GOLD = "#D9A441"
-CIELO = "#5C86A8"
-CIRUELA = "#8B5FA0"
-LADRILLO = "#C1554F"
+LINEA = "#D9E2DD"
+TINTA = "#13231D"
+TINTA_SUAVE = "#5A6B64"
+SELVA = "#0E5A45"        # color de marca y acción principal
+SELVA_OSCURO = "#0A4333"
+CAFETO = "#F2B705"       # amarillo cafetero: solo para resaltar progreso y PRO
+TEJA = "#C4472D"         # alertas y excesos
+AGUA = "#2F6F9F"
+MORA = "#7A4E8C"
+MUSGO = "#7FA88F"
+BRUMA = "#E6EDE9"        # fondo de barra lateral y rellenos suaves
 
-PALETA_CATEGORIAS = [PINO, CORAL, GOLD, CIELO, SALVIA, CIRUELA, LADRILLO, "#3D6B7D"]
+# Alias para no tocar el resto del código
+PAPEL = FONDO
+BORDE = LINEA
+TEXTO = TINTA
+TEXTO_SUAVE = TINTA_SUAVE
+PINO = SELVA
+PINO_CLARO = SELVA
+PINO_OSCURO = SELVA_OSCURO
+CORAL = TEJA
+SALVIA = MUSGO
+ARENA = BRUMA
+GOLD = CAFETO
+CIELO = AGUA
+CIRUELA = MORA
+LADRILLO = TEJA
+
+PALETA_CATEGORIAS = [SELVA, CAFETO, AGUA, TEJA, MORA, MUSGO, "#3C4A45", "#B88A44"]
 
 ICONOS_CATEGORIA = {
     "Supermercado": "🛒",
@@ -89,142 +109,351 @@ ICONOS_CATEGORIA = {
 st.markdown(
     f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap');
 
 html, body, .stApp {{
-    background-color: {PAPEL} !important;
-    color: {TEXTO};
-    font-family: 'Inter', sans-serif;
+    background-color: {FONDO} !important;
+    color: {TINTA};
+    font-family: 'Figtree', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
 }}
 
 #MainMenu, footer {{
     visibility: hidden;
 }}
 
-h1, h2, h3 {{
-    font-family: 'Quicksand', sans-serif !important;
+.block-container {{
+    max-width: 1080px;
+    padding-top: 4rem;
+}}
+
+h1, h2, h3, h4 {{
+    font-family: 'Bricolage Grotesque', 'Figtree', sans-serif !important;
     font-weight: 700 !important;
-    color: {PINO} !important;
+    color: {TINTA} !important;
+    letter-spacing: -0.01em;
 }}
 
-.hero-banner {{
-    background: linear-gradient(135deg, {PINO} 0%, {PINO_CLARO} 58%, {CIELO} 130%);
-    border-radius: 24px;
-    padding: 28px 30px;
-    margin-bottom: 20px;
-    color: white;
-    box-shadow: 0 8px 24px rgba(31,77,61,0.18);
+h4 {{
+    font-size: 1.05rem !important;
 }}
 
-.hero-banner h1 {{
-    color: white !important;
-    margin: 0 0 5px 0;
-    font-size: 30px !important;
+/* ── Encabezado: una línea, sin banner ── */
+.encabezado {{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-bottom: 18px;
 }}
 
-.hero-banner p {{
-    color: rgba(255,255,255,.9) !important;
-    margin: 0;
-    font-size: 14px;
-}}
-
-.hero-pill {{
-    display: inline-block;
-    background: rgba(255,255,255,.16);
-    border: 1px solid rgba(255,255,255,.28);
-    border-radius: 20px;
-    padding: 5px 12px;
-    font-size: 12px;
+.encabezado .saludo {{
+    font-family: 'Bricolage Grotesque', 'Figtree', sans-serif;
+    font-size: 1.35rem;
     font-weight: 700;
-    margin-top: 11px;
+    color: {TINTA};
 }}
 
+.encabezado .tasa {{
+    font-size: 0.82rem;
+    color: {TINTA_SUAVE};
+}}
+
+/* ── Único bloque de color pleno: dinero disponible ── */
+.disponible {{
+    background: {SELVA};
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 26px 28px 24px;
+    margin-bottom: 22px;
+}}
+
+.disponible .etiqueta {{
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: rgba(255,255,255,.82);
+}}
+
+.disponible .cifra {{
+    font-family: 'Bricolage Grotesque', 'Figtree', sans-serif;
+    font-size: clamp(2.1rem, 7vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 4px 0 6px;
+    color: #FFFFFF;
+}}
+
+.disponible .apoyo {{
+    font-size: 0.98rem;
+    color: rgba(255,255,255,.9);
+    max-width: 52ch;
+}}
+
+.disponible .pista {{
+    height: 6px;
+    background: rgba(255,255,255,.22);
+    border-radius: 3px;
+    margin-top: 18px;
+    overflow: hidden;
+}}
+
+.disponible .pista > span {{
+    display: block;
+    height: 100%;
+    background: {CAFETO};
+    border-radius: 3px;
+}}
+
+.disponible .nota {{
+    font-size: 0.82rem;
+    color: rgba(255,255,255,.78);
+    margin-top: 8px;
+}}
+
+/* ── Filas de categorías con barra ── */
+.fila-cat {{
+    padding: 10px 0;
+    border-top: 1px solid {LINEA};
+}}
+
+.fila-cat:first-child {{
+    border-top: none;
+}}
+
+.fila-cat .linea {{
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.95rem;
+}}
+
+.fila-cat .linea b {{
+    font-weight: 600;
+}}
+
+.fila-cat .linea span {{
+    color: {TINTA_SUAVE};
+    white-space: nowrap;
+}}
+
+.fila-cat .pista {{
+    height: 5px;
+    background: {BRUMA};
+    border-radius: 3px;
+    margin-top: 7px;
+    overflow: hidden;
+}}
+
+.fila-cat .pista > span {{
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+}}
+
+.fila-cat .aviso {{
+    font-size: 0.8rem;
+    color: {TEJA};
+    margin-top: 4px;
+}}
+
+/* ── Bloque de ahorro ── */
+.ahorro .cifra {{
+    font-family: 'Bricolage Grotesque', 'Figtree', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+}}
+
+.ahorro .pista {{
+    position: relative;
+    height: 8px;
+    background: {BRUMA};
+    border-radius: 4px;
+    margin: 10px 0 8px;
+}}
+
+.ahorro .pista > span {{
+    display: block;
+    height: 100%;
+    background: {SELVA};
+    border-radius: 4px;
+}}
+
+.ahorro .meta-marca {{
+    position: absolute;
+    top: -4px;
+    width: 2px;
+    height: 16px;
+    background: {TINTA};
+}}
+
+.ahorro .texto {{
+    font-size: 0.93rem;
+    color: {TINTA_SUAVE};
+}}
+
+/* ── Cifras planas (sin tarjetas repetidas) ── */
 div[data-testid="stMetric"] {{
-    background: {TARJETA};
-    border: 1px solid {BORDE};
-    border-radius: 16px;
-    padding: 16px 18px;
-    box-shadow: 0 2px 8px rgba(43,38,32,.05);
+    background: transparent;
+    border: none;
+    border-top: 1px solid {LINEA};
+    border-radius: 0;
+    padding: 12px 0 4px;
+    box-shadow: none;
 }}
 
 div[data-testid="stMetricLabel"] {{
-    font-size: 12px !important;
-    color: {TEXTO_SUAVE} !important;
-    text-transform: uppercase;
+    font-size: 0.88rem !important;
+    color: {TINTA_SUAVE} !important;
+}}
+
+div[data-testid="stMetricValue"] > div {{
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+    line-height: 1.2;
 }}
 
 div[data-testid="stMetricValue"] {{
-    font-family: 'JetBrains Mono', monospace !important;
-    color: {TEXTO} !important;
-    font-weight: 600 !important;
+    font-family: 'Bricolage Grotesque', 'Figtree', sans-serif !important;
+    color: {TINTA} !important;
+    font-weight: 700 !important;
 }}
 
-.stButton > button {{
-    background: linear-gradient(135deg, {PINO}, {PINO_CLARO});
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-weight: 700;
-    min-height: 42px;
-    box-shadow: 0 3px 10px rgba(31,77,61,.22);
+/* ── Botones: contorno por defecto, sólido solo para la acción principal ── */
+.stButton > button, .stDownloadButton > button,
+button[data-testid^="stBaseButton-secondary"] {{
+    background: {TARJETA};
+    color: {SELVA};
+    border: 1.5px solid {SELVA};
+    border-radius: 10px;
+    font-weight: 600;
+    min-height: 44px;
+    box-shadow: none;
 }}
 
-.stDownloadButton > button {{
-    background: linear-gradient(135deg, {SALVIA}, {PINO_CLARO});
-    color: white;
+.stButton > button:hover, .stDownloadButton > button:hover,
+button[data-testid^="stBaseButton-secondary"]:hover {{
+    background: {BRUMA};
+    color: {SELVA_OSCURO};
+    border-color: {SELVA_OSCURO};
+}}
+
+button[data-testid^="stBaseButton-primary"], button[kind="primary"], button[kind="primaryFormSubmit"] {{
+    background: {SELVA};
+    color: #FFFFFF;
+    border: 1.5px solid {SELVA};
+    border-radius: 10px;
+    font-weight: 600;
+    min-height: 44px;
+    box-shadow: none;
+}}
+
+button[data-testid^="stBaseButton-primary"]:hover, button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover {{
+    background: {SELVA_OSCURO};
+    color: #FFFFFF;
+    border-color: {SELVA_OSCURO};
+}}
+
+/* ── Pestañas: se desplazan en móvil, subrayado simple ── */
+div[data-baseweb="tab-list"] {{
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid {LINEA};
+}}
+
+div[data-baseweb="tab-list"]::-webkit-scrollbar {{
+    display: none;
+}}
+
+button[data-baseweb="tab"] {{
+    font-weight: 600;
+    color: {TINTA_SUAVE};
+    padding: 10px 14px;
+    white-space: nowrap;
+}}
+
+button[data-baseweb="tab"][aria-selected="true"], button[data-baseweb="tab"][aria-selected="true"] p {{
+    color: {SELVA} !important;
+}}
+
+div[data-baseweb="tab-highlight"] {{
+    background-color: {SELVA} !important;
+    height: 3px;
+}}
+
+div[data-baseweb="tab-border"] {{
+    display: none;
+}}
+
+/* ── Campos, alertas, expanders ── */
+div[data-baseweb="input"], div[data-baseweb="select"] > div, div[data-baseweb="textarea"] {{
+    border-radius: 10px !important;
+}}
+
+div[data-testid="stAlert"] {{
+    border-radius: 10px;
+}}
+
+details[data-testid="stExpander"] {{
+    border: 1px solid {LINEA};
     border-radius: 12px;
-    font-weight: 700;
-    border: none;
+    background: {TARJETA};
 }}
 
 section[data-testid="stSidebar"] {{
-    background-color: {ARENA};
-    border-right: 1px solid {BORDE};
+    background-color: {BRUMA};
+    border-right: 1px solid {LINEA};
 }}
 
+/* ── Notas y consejos ── */
 .consejo-card {{
     background: {TARJETA};
-    border: 1px solid {BORDE};
-    border-left: 4px solid {PINO};
-    border-radius: 14px;
-    padding: 16px;
+    border: 1px solid {LINEA};
+    border-radius: 12px;
+    padding: 16px 18px;
     margin-bottom: 12px;
-    box-shadow: 0 2px 6px rgba(43,38,32,.04);
 }}
 
 .consejo-alerta {{
-    border-left-color: {CORAL} !important;
+    background: #FBEFEB;
+    border-color: #EBC6BB;
 }}
 
 .consejo-bueno {{
-    border-left-color: {SALVIA} !important;
+    background: #EAF3EE;
+    border-color: #C5DBCF;
 }}
 
-.pro-badge {{
-    background: {GOLD};
+.pro-badge, .admin-badge, .free-badge {{
     color: white;
     padding: 2px 8px;
     border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 600;
 }}
 
-.admin-badge {{
-    background: {LADRILLO};
-    color: white;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
+.pro-badge {{ background: {SELVA}; }}
+.admin-badge {{ background: {TEJA}; }}
+.free-badge {{ background: {TINTA_SUAVE}; }}
+
+/* ── Calidad mínima: foco visible, móvil, movimiento reducido ── */
+button:focus-visible, input:focus-visible, [role="tab"]:focus-visible, summary:focus-visible {{
+    outline: 3px solid {CAFETO} !important;
+    outline-offset: 2px;
 }}
 
-.free-badge {{
-    background: {TEXTO_SUAVE};
-    color: white;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
+@media (max-width: 640px) {{
+    .block-container {{ padding: 3.4rem 1rem 3rem; }}
+    .disponible {{ padding: 20px 18px; border-radius: 14px; }}
+    .encabezado .saludo {{ font-size: 1.15rem; }}
+}}
+
+@media (prefers-reduced-motion: reduce) {{
+    * {{ transition: none !important; animation: none !important; scroll-behavior: auto !important; }}
 }}
 </style>
 """,
@@ -381,6 +610,12 @@ def dinero_md(valor_cop, decimales=0):
     renderiza como código crudo en vez de texto normal (bug ya visto antes)."""
     return dinero(valor_cop, decimales).replace("$", "\\$")
 
+MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+
+def mes_es(periodo):
+    """Nombre del mes en español (strftime depende del idioma del servidor)."""
+    return f"{MESES_ES[periodo.month - 1]} {periodo.year}"
+
 def icono_categoria(nombre):
     return ICONOS_CATEGORIA.get(str(nombre), "🏷️")
 
@@ -390,8 +625,8 @@ def estilo_grafico(fig, titulo=None, height=360):
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Inter, sans-serif", color=TEXTO_SUAVE, size=12),
-        title=dict(text=titulo, font=dict(family="Quicksand, sans-serif", color=PINO, size=17)) if titulo else None,
+        font=dict(family="Figtree, sans-serif", color=TEXTO_SUAVE, size=12),
+        title=dict(text=titulo, font=dict(family="Bricolage Grotesque, Figtree, sans-serif", color=TINTA, size=17)) if titulo else None,
         margin=dict(l=10, r=10, t=48 if titulo else 10, b=10),
         legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(color=TEXTO_SUAVE, size=11)),
         xaxis=dict(gridcolor=BORDE, zerolinecolor=BORDE),
@@ -945,9 +1180,9 @@ def cargar_metas(email):
 # ============================================================
 restaurar_sesion_desde_url()
 
-st.sidebar.markdown("### 🌱 FinZen")
+st.sidebar.markdown("### FinZen")
 
-st.sidebar.markdown("#### 💱 Moneda")
+st.sidebar.markdown("#### Moneda")
 moneda_nueva = st.sidebar.radio(
     "Ver importes en",
     ["COP", "USD"],
@@ -979,7 +1214,7 @@ elif not st.session_state["user"]:
 
     c1, c2 = st.sidebar.columns(2)
     with c1:
-        if st.button("Entrar", key="login_btn"):
+        if st.button("Entrar", key="login_btn", type="primary"):
             if correo and clave:
                 if supabase:
                     # CORREGIDO: antes había una excepción que dejaba entrar al
@@ -1106,22 +1341,20 @@ def obtener_saludo():
         return "Buenas tardes"
     return "Buenas noches"
 
+_saludo_txt = obtener_saludo() + (f", {html.escape(nombre_mostrado)}" if nombre_mostrado else "")
+_tasa_txt = (f"1 USD = {tasa_usd_cop():,.2f} COP" if tc_usd_cop else "Tipo de cambio no disponible")
 st.markdown(
     f"""
-<div class="hero-banner">
-    <h1>🌱 {obtener_saludo()}{f', {nombre_mostrado}' if nombre_mostrado else ''}</h1>
-    <p>Tu centro financiero definitivo — Presupuesto Base Cero, Metas y Control Inteligente.</p>
-    <span class="hero-pill">
-        💱 Vista actual: {st.session_state["moneda"]} ·
-        {"1 USD = " + f"{tasa_usd_cop():,.2f}" + " COP" if tc_usd_cop else "tipo de cambio no disponible"}
-    </span>
+<div class="encabezado">
+<span class="saludo">{_saludo_txt}</span>
+<span class="tasa">Viendo en {st.session_state["moneda"]} · {_tasa_txt}</span>
 </div>
 """,
     unsafe_allow_html=True,
 )
 
 if not st.session_state["user"]:
-    st.info("👈 Inicia sesión o crea una cuenta gratis en el panel lateral para comenzar.")
+    st.info("Inicia sesión o crea tu cuenta gratis en el menú lateral para empezar. En el celular, ábrelo con la flecha de arriba a la izquierda.")
     st.stop()
 
 email = st.session_state["user"]
@@ -1132,10 +1365,10 @@ hogar = obtener_hogar(email) if supabase else None
 # TABS PRINCIPALES (Con Admin condicional)
 # ============================================================
 tabs_nombres = [
-    "📊 Resumen", "➕ Registrar", "🌍 Contexto Económico", "🎯 Base Cero", "🎯 Metas", "🔍 Auditoría", "📚 Educación", "🏠 Hogar", "⚖️ Legal"
+    "Resumen", "Registrar", "Contexto", "Presupuesto", "Metas", "Auditoría", "Aprender", "Hogar", "Legal"
 ]
 if es_administrador():
-    tabs_nombres.append("🛡️ Admin")
+    tabs_nombres.append("Admin")
 
 tabs = st.tabs(tabs_nombres)
 tab1, tab2, tab_macro, tab3, tab4, tab5, tab6, tab7, tab8 = tabs[:9]
@@ -1166,7 +1399,6 @@ df_metas = df_metas_todo[df_metas_todo["user_email"] == email] if not df_metas_t
 # TAB 1: RESUMEN Y SEMÁFORO DE DINERO LIBRE
 # ============================================================
 with tab1:
-    st.subheader("Tu mes de un vistazo")
     hoy = pd.Timestamp.today()
     if df_tx.empty:
         st.info("Aún no tienes movimientos registrados.")
@@ -1185,35 +1417,19 @@ with tab1:
         if resumen_mes_cerrado:
             ya_visto = obtener_ultimo_resumen_visto(email)
             if ya_visto != str(mes_cerrado):
-                st.markdown(f"### 🎉 Tu resumen de {mes_cerrado.strftime('%B %Y')} ya está listo")
+                st.markdown(f"### Así te fue en {mes_es(mes_cerrado)}")
                 with st.container():
                     c1, c2, c3 = st.columns(3)
                     c1.metric("Gastaste", dinero(resumen_mes_cerrado["total_gasto"]))
                     c2.metric("Ingresaste", dinero(resumen_mes_cerrado["total_ingreso"]))
                     c3.metric("Ahorraste", f"{resumen_mes_cerrado['tasa_ahorro']*100:.0f}%")
-                    st.markdown("#### 💡 Qué puedes mejorar")
+                    st.markdown("#### Qué puedes mejorar")
                     for rec in resumen_mes_cerrado["recomendaciones"]:
                         st.markdown(f"- {rec}")
-                    if st.button("Entendido, marcar como visto", key="marcar_resumen_visto"):
+                    if st.button("Entendido, marcar como visto", key="marcar_resumen_visto", type="primary"):
                         marcar_resumen_visto(email, str(mes_cerrado))
                         st.rerun()
                 st.divider()
-
-        with st.expander("📅 Revisar el resumen de otro mes"):
-            meses_disponibles = sorted(df_tx["mes"].unique(), reverse=True)
-            if meses_disponibles:
-                mes_elegido = st.selectbox("Mes", meses_disponibles, format_func=lambda p: p.strftime("%B %Y"), key="selector_mes_resumen")
-                resumen_elegido = generar_resumen_mensual(df_tx, df_cat, mes_elegido)
-                if resumen_elegido:
-                    c1, c2, c3 = st.columns(3)
-                    c1.metric("Gastaste", dinero(resumen_elegido["total_gasto"]))
-                    c2.metric("Ingresaste", dinero(resumen_elegido["total_ingreso"]))
-                    c3.metric("Ahorraste", f"{resumen_elegido['tasa_ahorro']*100:.0f}%")
-                    st.markdown("**Recomendaciones de ese mes:**")
-                    for rec in resumen_elegido["recomendaciones"]:
-                        st.markdown(f"- {rec}")
-                else:
-                    st.caption("Sin datos suficientes para ese mes.")
 
         df_mes = df_tx[df_tx["mes"] == mes_actual]
 
@@ -1227,44 +1443,122 @@ with tab1:
         total_ingreso = df_mes.loc[ingreso_mask, "monto"].sum() if not df_mes.empty else 0
         balance = total_ingreso - total_gasto
 
+        # ── Cuánto puedo gastar: balance menos lo que aún tienes reservado en presupuestos ──
+        gasto_por_cat = (
+            df_mes[gasto_mask].groupby("categoria")["monto"].sum().abs().sort_values(ascending=False)
+            if not df_mes.empty else pd.Series(dtype=float)
+        )
+        presupuesto_por_cat = {}
+        reservado = 0.0
+        if not df_cat.empty:
+            for _, f in df_cat[df_cat["tipo"] == "gasto"].iterrows():
+                pres = float(f["presupuesto_mensual"]) if pd.notna(f["presupuesto_mensual"]) else 0.0
+                presupuesto_por_cat[f["name"]] = pres
+                reservado += max(0.0, pres - float(gasto_por_cat.get(f["name"], 0.0)))
+        dinero_libre_real = max(0.0, balance - reservado)
+        dias_restantes = max(1, (mes_actual.end_time.normalize() - hoy.normalize()).days + 1)
+        por_dia = dinero_libre_real / dias_restantes
+
+        # ── Bloque principal: la respuesta a "¿cuánto puedo gastar?" ──
+        if total_ingreso <= 0:
+            apoyo = "Registra tus ingresos de este mes y aquí verás cuánto te queda para gastar."
+            barra = ""
+            nota = ""
+        elif balance < 0:
+            apoyo = f"Tus gastos superan tus ingresos por {dinero(abs(balance))}. Mira abajo en qué categorías puedes recortar."
+            barra = '<div class="pista"><span style="width:100%"></span></div>'
+            nota = "Gastaste más del 100% de lo que ingresó este mes."
+        else:
+            apoyo = f"Te alcanza para unos {dinero(por_dia)} al día durante los {dias_restantes} días que quedan del mes."
+            uso_pct = min(100, max(0, total_gasto / total_ingreso * 100))
+            barra = f'<div class="pista"><span style="width:{uso_pct:.0f}%"></span></div>'
+            nota = f"Has usado {uso_pct:.0f}% de tus ingresos del mes."
+            if reservado > 0:
+                nota += f" Ya descontamos {dinero(reservado)} que reservaste en tus presupuestos."
+        # Todo en una sola línea: una línea en blanco dentro del HTML rompería el bloque en Markdown.
+        bloque_disponible = (
+            '<div class="disponible">'
+            '<div class="etiqueta">Disponible este mes</div>'
+            f'<div class="cifra">{dinero(dinero_libre_real)}</div>'
+            f'<div class="apoyo">{apoyo}</div>'
+            f'{barra}'
+            + (f'<div class="nota">{nota}</div>' if nota else "")
+            + '</div>'
+        )
+        st.markdown(bloque_disponible, unsafe_allow_html=True)
+
         m1, m2, m3 = st.columns(3)
         m1.metric("Ingresos del mes", dinero(total_ingreso))
         m2.metric("Gastos del mes", dinero(total_gasto))
-        m3.metric("Balance", dinero(balance), delta="Positivo" if balance >= 0 else "Negativo", delta_color="normal" if balance >= 0 else "inverse")
-
-        # ── SEMÁFORO DE DINERO LIBRE PARA GASTAR ──
-        presupuesto_total_asignado = df_cat[df_cat["tipo"] == "gasto"]["presupuesto_mensual"].sum() if not df_cat.empty else 0
-        dinero_libre_real = max(0, total_ingreso - total_gasto - presupuesto_total_asignado)
-
-        st.markdown("---")
-        st.markdown("#### 🟢 Semáforo de Dinero Disponible Real")
-        col_lib1, col_lib2 = st.columns([2, 1])
-        col_lib1.info(f"💡 Te quedan **{dinero_md(dinero_libre_real)}** libres este mes tras cubrir tus gastos y metas presupuestadas.")
-        col_lib2.metric("Dinero libre real", dinero(dinero_libre_real))
+        m3.metric("Balance", dinero(balance), delta="A favor" if balance >= 0 else "En contra", delta_color="normal" if balance >= 0 else "inverse")
 
         tasa_ahorro = balance / total_ingreso if total_ingreso > 0 else 0
-        puntaje_salud = round(min(100, max(0, min(max(tasa_ahorro, 0), 1) * 60 + 40)))
 
-        col_gauge, col_dona = st.columns([0.9, 1.45])
-        with col_gauge:
-            st.markdown("#### 💚 Salud financiera")
-            st.plotly_chart(grafico_salud_financiera(puntaje_salud), use_container_width=True, config={"displayModeBar": False})
-        with col_dona:
-            st.markdown("#### Gasto por categoría este mes")
-            gastos_mes = df_mes[gasto_mask].groupby("categoria")["monto"].sum().abs().sort_values(ascending=False) if not df_mes.empty else pd.Series()
-            if not gastos_mes.empty:
-                colores = [PALETA_CATEGORIAS[i % len(PALETA_CATEGORIAS)] for i in range(len(gastos_mes))]
-                fig = go.Figure(go.Pie(
-                    labels=gastos_mes.index,
-                    values=[a_moneda(v) for v in gastos_mes.values],
-                    hole=0.58,
-                    marker=dict(colors=colores, line=dict(color=TARJETA, width=2)),
-                    textinfo="percent",
-                ))
-                fig = estilo_grafico(fig, height=320)
-                fig.update_layout(showlegend=False)
-                fig.add_annotation(text=f"{dinero(gastos_mes.sum())}<br><span style='font-size:11px;color:{TEXTO_SUAVE}'>total</span>", showarrow=False, font=dict(size=16, color=TEXTO))
-                st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        col_cat, col_ahorro = st.columns([1.5, 1])
+        with col_cat:
+            st.markdown("#### En qué se fue tu plata")
+            if gasto_por_cat.empty:
+                st.caption("Todavía no hay gastos este mes. Cuando registres uno, aparecerá aquí.")
+            else:
+                tope = float(gasto_por_cat.max()) or 1.0
+                filas = ""
+                for i, (nombre_cat, valor_cat) in enumerate(gasto_por_cat.head(6).items()):
+                    color = PALETA_CATEGORIAS[i % len(PALETA_CATEGORIAS)]
+                    pres = presupuesto_por_cat.get(nombre_cat, 0.0)
+                    pasado = pres > 0 and valor_cat > pres
+                    color_barra = TEJA if pasado else color
+                    detalle = f"de {dinero(pres)}" if pres > 0 else ""
+                    aviso = f'<div class="aviso">Pasaste tu presupuesto por {dinero(valor_cat - pres)}</div>' if pasado else ""
+                    filas += (
+                        f'<div class="fila-cat"><div class="linea"><b>{icono_categoria(nombre_cat)} {html.escape(str(nombre_cat))}</b>'
+                        f'<span>{dinero(valor_cat)} {detalle}</span></div>'
+                        f'<div class="pista"><span style="width:{valor_cat / tope * 100:.0f}%;background:{color_barra}"></span></div>{aviso}</div>'
+                    )
+                st.markdown(filas, unsafe_allow_html=True)
+                if len(gasto_por_cat) > 6:
+                    st.caption(f"Y {len(gasto_por_cat) - 6} " + ("categoría más" if len(gasto_por_cat) - 6 == 1 else "categorías más") + " con montos menores.")
+
+        with col_ahorro:
+            st.markdown("#### Tu ahorro del mes")
+            if total_ingreso <= 0:
+                st.caption("Registra tus ingresos para calcular cuánto estás ahorrando.")
+            else:
+                meta_ahorro = 0.20
+                # la barra va de 0 a 40% de ahorro; la marca negra señala la meta del 20%
+                relleno = min(100.0, max(0.0, tasa_ahorro / 0.40 * 100))
+                if tasa_ahorro >= meta_ahorro:
+                    mensaje = "Vas por encima del 20% que recomienda la regla 50/30/20. Buen ritmo."
+                elif tasa_ahorro > 0:
+                    faltan = (meta_ahorro - tasa_ahorro) * 100
+                    mensaje = f"Te faltan {faltan:.0f} puntos para llegar al 20% que recomienda la regla 50/30/20."
+                else:
+                    mensaje = "Este mes no quedó ahorro. Revisa las categorías de la izquierda para encontrar dónde recortar."
+                st.markdown(
+                    f"""
+<div class="ahorro">
+<div class="cifra">{max(tasa_ahorro, 0) * 100:.0f}%</div>
+<div class="pista"><span style="width:{relleno:.0f}%"></span><div class="meta-marca" style="left:50%"></div></div>
+<div class="texto">{mensaje}</div>
+</div>
+""",
+                    unsafe_allow_html=True,
+                )
+
+        with st.expander("Ver el resumen de otro mes"):
+            meses_disponibles = sorted(df_tx["mes"].unique(), reverse=True)
+            if meses_disponibles:
+                mes_elegido = st.selectbox("Mes", meses_disponibles, format_func=mes_es, key="selector_mes_resumen")
+                resumen_elegido = generar_resumen_mensual(df_tx, df_cat, mes_elegido)
+                if resumen_elegido:
+                    c1, c2, c3 = st.columns(3)
+                    c1.metric("Gastaste", dinero(resumen_elegido["total_gasto"]))
+                    c2.metric("Ingresaste", dinero(resumen_elegido["total_ingreso"]))
+                    c3.metric("Ahorraste", f"{resumen_elegido['tasa_ahorro']*100:.0f}%")
+                    st.markdown("**Recomendaciones de ese mes:**")
+                    for rec in resumen_elegido["recomendaciones"]:
+                        st.markdown(f"- {rec}")
+                else:
+                    st.caption("Sin datos suficientes para ese mes.")
 
 # ============================================================
 # TAB 2: REGISTRAR MOVIMIENTO
@@ -1290,7 +1584,7 @@ with tab2:
         if hogar and es_pro:
             compartir_tx = st.checkbox(f"Compartir con mi hogar ({hogar['nombre']})")
 
-        guardar = st.form_submit_button("Guardar movimiento")
+        guardar = st.form_submit_button("Guardar movimiento", type="primary")
 
     if guardar:
         if not supabase:
@@ -1347,7 +1641,7 @@ with tab2:
             num_rows="dynamic", use_container_width=True, hide_index=True, key="editor_movimientos_tab2",
         )
 
-        if st.button("💾 Guardar cambios en movimientos", key="btn_guardar_editor_tx"):
+        if st.button("Guardar cambios", key="btn_guardar_editor_tx"):
             ids_originales = set(df_editable["id"])
             ids_editados = set(df_editado["id"].dropna())
             eliminados = ids_originales - ids_editados
@@ -1399,7 +1693,7 @@ with tab2:
 # más adelante, sin tener que reconstruirlo desde cero.
 
 with tab_macro:
-    st.subheader("🌍 Contexto Económico")
+    st.subheader("Contexto económico")
     st.info("A diferencia de tu presupuesto (que mide TU dinero), esto mide el contexto de la economía real usando 3 modelos públicos, académicamente validados. Es información educativa — **no es asesoría de inversión ni una predicción garantizada**. Ningún competidor de presupuesto personal (Monarch, YNAB, Copilot, Rocket Money) ofrece esto.")
 
     señales, detalle_señales = cargar_contexto_economico()
@@ -1418,7 +1712,7 @@ with tab_macro:
         st.warning("⚠️ Ningún modelo de recesión es infalible. El NY Fed puede anticipar con años de rezago variable; la Sahm confirma después de que la recesión ya empezó; el coincidente se revisa con el tiempo. Esto no reemplaza el consejo de un asesor financiero certificado.")
 
         st.divider()
-        st.markdown("### 💰 Qué significa esto para TU fondo de emergencia")
+        st.markdown("#### Qué significa esto para tu fondo de emergencia")
         st.caption("Esta es la parte que ningún competidor hace: conectar la señal macro con tu situación real, no solo mostrarte un número abstracto.")
 
         if df_tx.empty:
@@ -1449,13 +1743,13 @@ with tab_macro:
             st.caption("La cifra de 'meses recomendados' es una referencia educativa común (3-6 meses de gastos), ajustada levemente según cuántas señales macro estén activas — no es una fórmula validada científicamente, es un punto de partida razonable para pensar el tema.")
 
 with tab3:
-    st.subheader("🎯 Presupuesto Base Cero y Gestión de Categorías")
+    st.subheader("Presupuesto mensual")
     st.markdown("La premisa: **Ingresos Totales - Ahorros - Gastos Asignados = 0**. Cada unidad de dinero tiene un propósito.")
 
     if not es_pro:
         st.info("✨ El Presupuesto Base Cero y gestión avanzada están en el plan Pro.")
     else:
-        st.markdown("#### Configurar Presupuestos Mensuales")
+        st.markdown("#### Cuánto asignas a cada categoría")
         if df_cat.empty:
             st.caption("No tienes categorías creadas.")
         else:
@@ -1503,7 +1797,7 @@ with tab3:
             st.markdown(f"**Total asignado a gastos:** {dinero(total_presupuestado)}")
 
         st.divider()
-        st.markdown("#### ➕ Crear nueva categoría de gasto")
+        st.markdown("#### Crear una categoría de gasto")
         nueva_cat = st.text_input("Nombre de la nueva categoría")
         if st.button("Guardar nueva categoría", key="btn_crear_cat") and nueva_cat.strip():
             try:
@@ -1523,7 +1817,7 @@ with tab3:
 # TAB 4: METAS DE AHORRO CON GAMIFICATION Y PROYECCIONES
 # ============================================================
 with tab4:
-    st.subheader("🎯 Metas de Ahorro y Proyecciones")
+    st.subheader("Metas de ahorro")
     st.markdown("Define tus propósitos (Viajes, Fondo de Emergencia, Inversiones) y visualiza exactamente cuándo los cumplirás.")
 
     if not es_pro:
@@ -1531,7 +1825,7 @@ with tab4:
     else:
         col_mg1, col_mg2 = st.columns([1.2, 1])
         with col_mg1:
-            st.markdown("#### Tus Metas Activas")
+            st.markdown("#### Tus metas")
             if df_metas.empty:
                 st.info("Aún no has creado metas de ahorro.")
             else:
@@ -1562,12 +1856,12 @@ with tab4:
                     st.markdown("---")
 
         with col_mg2:
-            st.markdown("#### ➕ Crear Nueva Meta")
+            st.markdown("#### Crear una meta")
             with st.form("form_meta", clear_on_submit=True):
                 titulo_meta = st.text_input("Nombre de la meta", placeholder="Ej: Viaje a Europa")
                 objetivo_meta = st.number_input(f"Monto objetivo ({st.session_state['moneda']})", min_value=0.0, step=100.0)
                 fecha_meta = st.date_input("Fecha objetivo", value=date.today())
-                crear_meta_btn = st.form_submit_button("Crear meta")
+                crear_meta_btn = st.form_submit_button("Crear meta", type="primary")
 
             if crear_meta_btn:
                 if titulo_meta and objetivo_meta > 0:
@@ -1591,7 +1885,7 @@ with tab4:
 # TAB 5: AUDITORÍA DE GASTOS HORMIGA Y SUSCRIPCIONES
 # ============================================================
 with tab5:
-    st.subheader("🔍 Auditoría Inteligente de Gastos Hormiga y Suscripciones")
+    st.subheader("Gastos pequeños y cargos recurrentes")
     st.caption("Detecta patrones reales en tus propios movimientos — no una lista fija de apps famosas. Cualquier cargo que se repita en 2+ meses con monto parecido cuenta, aunque sea un servicio que nadie más conoce.")
 
     if df_tx.empty:
@@ -1600,7 +1894,7 @@ with tab5:
         gasto_cat_audit = set(df_cat[df_cat["tipo"] == "gasto"]["name"]) if not df_cat.empty else set()
         recurrentes = detectar_recurrentes(df_tx, gasto_cat_audit)
 
-        st.markdown("#### 📱 Cargos recurrentes detectados")
+        st.markdown("#### Cargos recurrentes")
         if not recurrentes:
             st.success("✅ No se detectaron cargos recurrentes todavía (hace falta historial de al menos 2 meses por concepto).")
         else:
@@ -1611,7 +1905,7 @@ with tab5:
                 st.markdown(f"{icono_categoria(r['categoria'])} **{r['descripcion']}** — ~{dinero(r['monto_promedio'])}/mes · visto en {r['meses_detectados']} meses ({etiqueta})")
 
         st.divider()
-        st.markdown("#### ☕ Análisis de Gastos Hormiga")
+        st.markdown("#### Gastos hormiga")
         st.caption("Complemento por palabras clave — microcompras que suelen pasar desapercibidas aunque no sean recurrentes en el mismo concepto exacto.")
         df_tx_audit = df_tx.copy()
         mask_hormiga = df_tx_audit["descripcion"].astype(str).str.lower().apply(lambda x: any(p in x for p in ["cafe", "café", "snacks", "uber", "didi", "rappi"]))
@@ -1626,10 +1920,10 @@ with tab5:
 # TAB 6: EDUCACIÓN FINANCIERA (SPOTIFY WRAPPED Y CONSEJOS)
 # ============================================================
 with tab6:
-    st.subheader("📚 Educación y Reporte Spotify Wrapped Financiero")
+    st.subheader("Aprende y revisa tu mes")
     st.caption("Resumen narrativo y principios clave para transformar tu relación con el dinero.")
 
-    st.markdown("#### 📊 Tu Wrapped Financiero del Mes")
+    st.markdown("#### Tu mes en una mirada")
     hoy = pd.Timestamp.today()
     if not df_tx.empty:
         df_t_wrap = df_tx.copy()
@@ -1658,7 +1952,7 @@ with tab6:
             st.info("Registra gastos este mes para desbloquear tu Wrapped financiero personalizado.")
 
     st.divider()
-    st.markdown("#### 📖 Conceptos Clave")
+    st.markdown("#### Conceptos clave")
     conceptos = [
         ("Regla 50/30/20", "50% necesidades básicas, 30% deseos/estilo de vida, 20% ahorro e inversión."),
         ("Fondo de Emergencia", "Colchón intocable de 3 a 6 meses de gastos esenciales ante imprevistos."),
@@ -1673,7 +1967,7 @@ with tab6:
 # TAB 7: MI HOGAR
 # ============================================================
 with tab7:
-    st.subheader("🏠 Mi Hogar (Finanzas Compartidas)")
+    st.subheader("Mi hogar")
     if not es_pro:
         st.info("✨ Los hogares compartidos están disponibles en el plan Pro.")
     elif not hogar:
@@ -1697,7 +1991,7 @@ with tab7:
 # TAB 8: LEGAL
 # ============================================================
 with tab8:
-    st.subheader("⚖️ Legal y Privacidad")
+    st.subheader("Legal y privacidad")
     with st.expander("📄 Términos de Servicio"):
         st.markdown(f"**Última actualización:** {date.today().strftime('%d/%m/%Y')}\n\nFinZen es una herramienta de organización financiera personal sin carácter de asesoría de inversión profesional.")
     with st.expander("🔒 Aviso de Privacidad"):
@@ -1712,7 +2006,7 @@ with tab8:
 # ============================================================
 if es_administrador() and tab_admin is not None:
     with tab_admin:
-        st.subheader("🛡️ Panel de Control de Administrador")
+        st.subheader("Panel de administración")
         st.markdown(f"Bienvenido, administrador **{CORREO_ADMIN}**.")
         col_a, col_b = st.columns(2)
         col_a.metric("Base de Datos", "Conectada" if db_connected else "Modo Demo")
@@ -1727,4 +2021,5 @@ if es_administrador() and tab_admin is not None:
 # PIE DE PÁGINA
 # ============================================================
 st.divider()
-st.caption(f"🌱 FinZen · Moneda activa: {st.session_state['moneda']}")
+st.caption(f"FinZen · Moneda activa: {st.session_state['moneda']}")
+
