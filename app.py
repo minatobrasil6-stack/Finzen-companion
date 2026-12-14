@@ -29,6 +29,259 @@ st.set_page_config(
 )
 
 # ============================================================
+# IDIOMA / LANGUAGE — español (por defecto) e inglés.
+# Los textos en el código están en español y funcionan como "clave": t() busca
+# su traducción en EN. Si falta una traducción, simplemente se muestra el
+# español (nunca se rompe nada). El idioma elegido queda en la URL (?lang=en)
+# para que sobreviva a recargar la página.
+# ============================================================
+if "idioma" not in st.session_state:
+    _lang_url = st.query_params.get("lang", "es")
+    st.session_state["idioma"] = _lang_url if _lang_url in ("es", "en") else "es"
+
+EN = {
+    "🎉 ACCESO COMPLETO GRATIS": "🎉 FULL ACCESS, FREE",
+    "GRATIS": "FREE",
+    "Conectada": "Connected",
+    "Modo Demo": "Demo mode",
+    "Resumen": "Summary",
+    "Registrar": "Record",
+    "Contexto": "Context",
+    "Presupuesto": "Budget",
+    "Metas": "Goals",
+    "Auditoría": "Audit",
+    "Aprender": "Learn",
+    "Hogar": "Household",
+    "#### Moneda": "#### Currency",
+    "Ver importes en": "Show amounts in",
+    "Regla 50/30/20": "50/30/20 rule",
+    "50% necesidades básicas, 30% deseos/estilo de vida, 20% ahorro e inversión.": "50% needs, 30% wants and lifestyle, 20% savings and investing.",
+    "Fondo de Emergencia": "Emergency fund",
+    "Colchón intocable de 3 a 6 meses de gastos esenciales ante imprevistos.": "An untouchable cushion of 3 to 6 months of essential expenses for the unexpected.",
+    "Interés Compuesto": "Compound interest",
+    "El crecimiento exponencial del dinero cuando los rendimientos se reinvierten con el tiempo.": "The exponential growth of money when returns are reinvested over time.",
+    "Presupuesto Base Cero": "Zero-based budget",
+    "Asignar un propósito exacto a cada unidad monetaria que ingresa (Ingresos - Gastos - Ahorros = 0).": "Give every unit of money that comes in a specific purpose (Income - Expenses - Savings = 0).",
+    "FinZen · Moneda activa: {v1}": "FinZen · Active currency: {v1}",
+    "1 USD ≈ {v1:,.2f} COP · actualizado {v2}": "1 USD ≈ {v1:,.2f} COP · updated {v2}",
+    "⚠️ 1 USD ≈ {v1:,.2f} COP (tasa de respaldo fija — ninguna fuente en línea respondió en este momento, este valor puede estar desactualizado)": "⚠️ 1 USD ≈ {v1:,.2f} COP (fixed fallback rate — no online source responded just now, so this value may be out of date)",
+    "⚠️ Sin conexión a base de datos. Configura Supabase en Secrets.": "⚠️ No database connection. Set up Supabase in Secrets.",
+    "Inicia sesión o crea tu cuenta gratis en el menú lateral para empezar. En el celular, ábrelo con la flecha de arriba a la izquierda.": "Sign in or create your free account in the side menu to get started. On mobile, open it with the arrow at the top left.",
+    "Registrar un movimiento": "Record a transaction",
+    "#### Movimientos recientes": "#### Recent transactions",
+    "Los montos se muestran y se editan en **{v1}** (tu moneda seleccionada arriba). Edita fecha, categoría, descripción o monto directo en la tabla, o elimina una fila con 🗑️ — luego dale **Guardar cambios**.": "Amounts are shown and edited in **{v1}** (the currency selected in the side menu). Edit the date, category, description or amount right in the table, or delete a row with 🗑️ — then press **Save changes**.",
+    "Contexto económico": "Economic context",
+    "A diferencia de tu presupuesto (que mide TU dinero), esto mide el contexto de la economía real usando 3 modelos públicos, académicamente validados. Es información educativa — **no es asesoría de inversión ni una predicción garantizada**. Ningún competidor de presupuesto personal (Monarch, YNAB, Copilot, Rocket Money) ofrece esto.": "Unlike your budget (which measures YOUR money), this measures the backdrop of the real economy using 3 public, academically validated models. It is educational information — **not investment advice or a guaranteed forecast**. No other personal-budget app (Monarch, YNAB, Copilot, Rocket Money) offers this.",
+    "Presupuesto mensual": "Monthly budget",
+    "La premisa: **Ingresos Totales - Ahorros - Gastos Asignados = 0**. Cada unidad de dinero tiene un propósito.": "The idea: **Total income - Savings - Assigned expenses = 0**. Every unit of money has a purpose.",
+    "Metas de ahorro": "Savings goals",
+    "Define tus propósitos (Viajes, Fondo de Emergencia, Inversiones) y visualiza exactamente cuándo los cumplirás.": "Define your purposes (Trips, Emergency fund, Investments) and see exactly when you will reach them.",
+    "Gastos pequeños y cargos recurrentes": "Small expenses and recurring charges",
+    "Detecta patrones reales en tus propios movimientos — no una lista fija de apps famosas. Cualquier cargo que se repita en 2+ meses con monto parecido cuenta, aunque sea un servicio que nadie más conoce.": "Finds real patterns in your own transactions — not a fixed list of famous apps. Any charge that repeats across 2+ months with a similar amount counts, even if it is a service nobody else has heard of.",
+    "Aprende y revisa tu mes": "Learn and review your month",
+    "Resumen narrativo y principios clave para transformar tu relación con el dinero.": "A narrative summary and key principles to change your relationship with money.",
+    "#### Tu mes en una mirada": "#### Your month at a glance",
+    "#### Conceptos clave": "#### Key concepts",
+    "Mi hogar": "My household",
+    "Legal y privacidad": "Legal and privacy",
+    "Regla de Sahm (empleo)": "Sahm rule (employment)",
+    "{v1:.2f}pp sobre el mínimo de 12 meses — CASI COINCIDENTE, confirma no anticipa": "{v1:.2f}pp above the 12-month low — NEARLY COINCIDENT, it confirms rather than predicts",
+    "Modelo Chauvet-Piger (actividad real)": "Chauvet-Piger model (real activity)",
+    "{v1:.0f}% probabilidad — COINCIDENTE, sin usar precios de mercado": "{v1:.0f}% probability — COINCIDENT, uses no market prices",
+    "Sin alertas puntuales este mes — tus categorías se mantuvieron parecidas al mes anterior y dentro de presupuesto. 🎉": "No specific alerts this month — your categories stayed similar to last month and within budget. 🎉",
+    "Fuente: Yahoo Finance — se actualiza con la frecuencia real del mercado de divisas, similar al conversor de Google. Para decisiones donde el centavo importe, verifica en tu banco.": "Source: Yahoo Finance — updated at the real pace of the currency market, similar to Google's converter. For decisions where every cent matters, check with your bank.",
+    "Fuente de respaldo (ExchangeRate-API) — se actualiza ~1 vez al día, no en tiempo real. Se usó porque la fuente principal no respondió en este momento.": "Backup source (ExchangeRate-API) — updated about once a day, not in real time. It was used because the main source did not respond just now.",
+    "#### Inicia sesión o crea tu cuenta": "#### Sign in or create your account",
+    "Correo": "Email",
+    "Contraseña": "Password",
+    "Acepto los Términos y Aviso de Privacidad.": "I accept the Terms and Privacy Notice.",
+    "### Hola, **{v1}**": "### Hi, **{v1}**",
+    "Rol: {v1}": "Role: {v1}",
+    "Cerrar sesión": "Sign out",
+    "Viendo:": "Viewing:",
+    "Aún no tienes movimientos registrados.": "You have no transactions yet.",
+    "Registra tus ingresos de este mes y aquí verás cuánto te queda para gastar.": "Record your income for this month and you'll see here how much is left to spend.",
+    "Ingresos del mes": "Income this month",
+    "Gastos del mes": "Expenses this month",
+    "A favor": "In your favor",
+    "En contra": "Against you",
+    "Categoría": "Category",
+    "Guardar movimiento": "Save transaction",
+    "Sin movimientos todavía.": "No transactions yet.",
+    "Guardar cambios": "Save changes",
+    "No se pudo obtener el contexto económico en este momento (falla temporal al conectar con FRED). Intenta de nuevo más tarde.": "Couldn't get the economic context right now (temporary failure connecting to FRED). Please try again later.",
+    "Señales de recesión activas ahora mismo": "Recession signals active right now",
+    "Solo es un conteo de cuántos modelos están en zona de alerta — no es una probabilidad combinada ni un índice nuevo. Cada modelo mide algo distinto (bonos, empleo, actividad real) y tiene su propio historial de aciertos y fallos.": "This is just a count of how many models are in the alert zone — not a combined probability or a new index. Each model measures something different (bonds, employment, real activity) and has its own track record of hits and misses.",
+    "⚠️ Ningún modelo de recesión es infalible. El NY Fed puede anticipar con años de rezago variable; la Sahm confirma después de que la recesión ya empezó; el coincidente se revisa con el tiempo. Esto no reemplaza el consejo de un asesor financiero certificado.": "⚠️ No recession model is infallible. The NY Fed can lead by a variable number of years; the Sahm rule confirms after a recession has already started; the coincident model gets revised over time. This does not replace the advice of a certified financial advisor.",
+    "#### Qué significa esto para tu fondo de emergencia": "#### What this means for your emergency fund",
+    "Esta es la parte que ningún competidor hace: conectar la señal macro con tu situación real, no solo mostrarte un número abstracto.": "This is the part no competitor does: connecting the macro signal to your real situation, not just showing you an abstract number.",
+    "✨ El Presupuesto Base Cero y gestión avanzada están en el plan Pro.": "✨ The zero-based budget and advanced management are on the Pro plan.",
+    "#### Cuánto asignas a cada categoría": "#### How much you assign to each category",
+    "#### Crear una categoría de gasto": "#### Create an expense category",
+    "Nombre de la nueva categoría": "New category name",
+    "✨ Las metas de ahorro inteligentes están disponibles en el plan Pro.": "✨ Smart savings goals are available on the Pro plan.",
+    "Registra transacciones para activar la auditoría.": "Record transactions to turn on the audit.",
+    "#### Cargos recurrentes": "#### Recurring charges",
+    "#### Gastos hormiga": "#### Small everyday spending",
+    "Complemento por palabras clave — microcompras que suelen pasar desapercibidas aunque no sean recurrentes en el mismo concepto exacto.": "A keyword-based complement — small purchases that tend to go unnoticed even when they aren't recurring under the exact same description.",
+    "✨ Los hogares compartidos están disponibles en el plan Pro.": "✨ Shared households are available on the Pro plan.",
+    "📄 Términos de Servicio": "📄 Terms of Service",
+    "**Última actualización:** {v1}\n\nFinZen es una herramienta de organización financiera personal sin carácter de asesoría de inversión profesional.": "**Last updated:** {v1}\n\nFinZen is a personal financial organization tool and does not constitute professional investment advice.",
+    "🔒 Aviso de Privacidad": "🔒 Privacy Notice",
+    "Tus datos están protegidos. Contáctanos en: **minatobrasil6@gmail.com**": "Your data is protected. Contact us at: **minatobrasil6@gmail.com**",
+    "Panel de administración": "Admin panel",
+    "Bienvenido, administrador **{v1}**.": "Welcome, administrator **{v1}**.",
+    "Base de Datos": "Database",
+    "Tasa de Cambio": "Exchange rate",
+    "Limpiar caché de la aplicación": "Clear app cache",
+    "Modelo NY Fed (curva de rendimientos)": "NY Fed model (yield curve)",
+    "{v1:.0f}% prob. de recesión en 12 meses — LÍDER, con rezago de 6-24 meses": "{v1:.0f}% probability of recession in 12 months — LEADING, with a 6-24 month lag",
+    "Ahorraste {v1:.0f}% de tus ingresos. La referencia común (regla 50/30/20) sugiere apuntar a 20% — no es obligatorio, pero es un buen punto de comparación.": "You saved {v1:.0f}% of your income. The common benchmark (50/30/20 rule) suggests aiming for 20% — it isn't mandatory, but it's a good point of comparison.",
+    "Tus cargos recurrentes suman ~{v1}/mes — más del 15% de tu gasto total. Revisa la pestaña 🔍 Auditoría para ver cuáles siguen valiendo la pena.": "Your recurring charges add up to ~{v1}/month — more than 15% of your total spending. Check the 🔍 Audit tab to see which ones are still worth it.",
+    "Entrar": "Sign in",
+    "Crear cuenta": "Create account",
+    "👤 Perfil Profesional y Seguridad": "👤 Profile and security",
+    "Nombre de visualización": "Display name",
+    "URL de foto de perfil": "Profile photo URL",
+    "#### Cambiar Contraseña": "#### Change password",
+    "Nueva contraseña": "New password",
+    "Actualizar datos de perfil": "Update profile",
+    "Tus gastos superan tus ingresos por {v1}. Mira abajo en qué categorías puedes recortar.": "Your expenses exceed your income by {v1}. See below which categories you could trim.",
+    "Gastaste más del 100% de lo que ingresó este mes.": "You spent more than 100% of what came in this month.",
+    "Te alcanza para unos {v1} al día durante los {v2} días que quedan del mes.": "You can spend about {v1} a day for the {v2} days left in the month.",
+    "Has usado {v1:.0f}% de tus ingresos del mes.": "You've used {v1:.0f}% of this month's income.",
+    "#### En qué se fue tu plata": "#### Where your money went",
+    "#### Tu ahorro del mes": "#### Your savings this month",
+    "Ver el resumen de otro mes": "See another month's summary",
+    "Fecha": "Date",
+    "Tipo": "Type",
+    "Monto ({v1})": "Amount ({v1})",
+    "Descripción": "Description",
+    "Ej: supermercado, Uber, Netflix": "E.g. groceries, Uber, Netflix",
+    "Compartir con mi hogar ({v1})": "Share with my household ({v1})",
+    "Sin conexión a base de datos.": "No database connection.",
+    "Registra al menos un mes de movimientos para calcular tu gasto mensual promedio.": "Record at least one month of transactions to calculate your average monthly spending.",
+    "La cifra de 'meses recomendados' es una referencia educativa común (3-6 meses de gastos), ajustada levemente según cuántas señales macro estén activas — no es una fórmula validada científicamente, es un punto de partida razonable para pensar el tema.": "The 'recommended months' figure is a common educational benchmark (3-6 months of expenses), lightly adjusted by how many macro signals are active — it is not a scientifically validated formula, just a reasonable starting point for thinking about it.",
+    "No tienes categorías creadas.": "You have no categories yet.",
+    "**Total asignado a gastos:** {v1}": "**Total assigned to expenses:** {v1}",
+    "Guardar nueva categoría": "Save new category",
+    "#### Tus metas": "#### Your goals",
+    "#### Crear una meta": "#### Create a goal",
+    "✅ No se detectaron cargos recurrentes todavía (hace falta historial de al menos 2 meses por concepto).": "✅ No recurring charges detected yet (we need at least 2 months of history for each item).",
+    "⚠️ Encontramos **{v1}** cargos recurrentes que suman ~**{v2}**/mes. ¿Usas todos activamente?": "⚠️ We found **{v1}** recurring charges adding up to ~**{v2}**/month. Do you actively use all of them?",
+    "💡 Tus microcompras en cafeterías, transporte exprés o plataformas de entrega suman **{v1}** este periodo.": "💡 Your small purchases at cafés, ride-hailing and delivery platforms add up to **{v1}** this period.",
+    "Sin microcompras detectadas por palabra clave todavía.": "No small purchases detected by keyword yet.",
+    "Registra gastos este mes para desbloquear tu Wrapped financiero personalizado.": "Record expenses this month to unlock your personalized financial Wrapped.",
+    "#### Crea un espacio compartido": "#### Create a shared space",
+    "Nombre del hogar": "Household name",
+    "Ej: Familia Pérez": "E.g. The Smith Family",
+    "**Miembros actuales:**": "**Current members:**",
+    "Caché limpiada correctamente.": "Cache cleared successfully.",
+    "{v1} **{v2}** subió {v3:.0f}% respecto al mes anterior (de {v4} a {v5}). Vale la pena revisar qué cambió.": "{v1} **{v2}** went up {v3:.0f}% compared with last month (from {v4} to {v5}). Worth checking what changed.",
+    "{v1} Te pasaste del presupuesto de **{v2}** por {v3}.": "{v1} You went over the **{v2}** budget by {v3}.",
+    "### Así te fue en {v1}": "### How {v1} went",
+    "Todavía no hay gastos este mes. Cuando registres uno, aparecerá aquí.": "There are no expenses this month yet. When you record one, it will show up here.",
+    "Registra tus ingresos para calcular cuánto estás ahorrando.": "Record your income to calculate how much you're saving.",
+    "Vas por encima del 20% que recomienda la regla 50/30/20. Buen ritmo.": "You're above the 20% recommended by the 50/30/20 rule. Nice pace.",
+    "Mes": "Month",
+    "El monto debe ser mayor que 0.": "The amount must be greater than 0.",
+    "Algunos cambios no se pudieron guardar: {v1}": "Some changes could not be saved: {v1}",
+    "Cambios guardados.": "Changes saved.",
+    "¿Cuánto tienes hoy en tu fondo de emergencia? ({v1})": "How much do you have today in your emergency fund? ({v1})",
+    "Presupuesto {v1}": "Budget for {v1}",
+    "Categoría '{v1}' creada.": "Category '{v1}' created.",
+    "Aún no has creado metas de ahorro.": "You haven't created any savings goals yet.",
+    "Nombre de la meta": "Goal name",
+    "Ej: Viaje a Europa": "E.g. Trip to Europe",
+    "Monto objetivo ({v1})": "Target amount ({v1})",
+    "Fecha objetivo": "Target date",
+    "Crear meta": "Create goal",
+    "{v1} **{v2}** — ~{v3}/mes · visto en {v4} meses ({v5})": "{v1} **{v2}** — ~{v3}/month · seen in {v4} months ({v5})",
+    "Crear hogar": "Create household",
+    "Ingresa correo y contraseña.": "Enter your email and password.",
+    "Debes aceptar los Términos.": "You must accept the Terms.",
+    "No se pudo guardar el perfil: {v1}": "Couldn't save the profile: {v1}",
+    "Gastaste": "You spent",
+    "Ingresaste": "You earned",
+    "Ahorraste": "You saved",
+    "#### Qué puedes mejorar": "#### What you can improve",
+    "Entendido, marcar como visto": "Got it, mark as seen",
+    "Te faltan {v1:.0f} puntos para llegar al 20% que recomienda la regla 50/30/20.": "You're {v1:.0f} points short of the 20% recommended by the 50/30/20 rule.",
+    "Este mes no quedó ahorro. Revisa las categorías de la izquierda para encontrar dónde recortar.": "Nothing was left to save this month. Look at the categories on the left to find where to cut back.",
+    "**Recomendaciones de ese mes:**": "**Recommendations for that month:**",
+    "Sin datos suficientes para ese mes.": "Not enough data for that month.",
+    "Movimiento guardado con éxito.": "Transaction saved.",
+    "Negativo = gasto, positivo = ingreso": "Negative = expense, positive = income",
+    "Meses de gastos que cubres hoy": "Months of expenses you cover today",
+    "Ingresa tu ahorro actual y registra gastos para ver el cálculo.": "Enter your current savings and record expenses to see the calculation.",
+    "Abonar a {v1}": "Add to {v1}",
+    "Abonar": "Add funds",
+    "Completa todos los campos correctamente.": "Please fill in all the fields correctly.",
+    "Hogar creado con éxito.": "Household created.",
+    "Contraseña y perfil actualizados.": "Password and profile updated.",
+    "Perfil actualizado con éxito.": "Profile updated.",
+    "Error al guardar: {v1}": "Error saving: {v1}",
+    "Con **{v1} de {v2}** señales activas, la referencia recomendada ahora es de **{v3} meses** de gastos guardados. Te faltarían aproximadamente {v4} para llegar a eso.": "With **{v1} of {v2}** signals active, the recommended benchmark right now is **{v3} months** of expenses saved. You would need about {v4} more to get there.",
+    "Ya cubres los {v1} meses de referencia para el contexto actual. 🎉": "You already cover the {v1} months of benchmark for the current context. 🎉",
+    "Categoría eliminada.": "Category deleted.",
+    "Meta creada con éxito.": "Goal created.",
+    "Credenciales inválidas.": "Invalid credentials.",
+    "Error al cambiar la contraseña: {v1}": "Error changing the password: {v1}",
+    "¡Abono registrado con éxito!": "Funds added!",
+    "Cuenta creada. Ahora inicia sesión.": "Account created. Now sign in.",
+    "Error al registrar.": "Error signing up.",
+    "Disponible este mes": "Available this month",
+    "Ya descontamos {v1} que reservaste en tus presupuestos.": "We've already set aside {v1} that you reserved in your budgets.",
+    "Viendo en {v1} · {v2}": "Viewing in {v1} · {v2}",
+    "Tipo de cambio no disponible": "Exchange rate unavailable",
+    "fecha no disponible": "date unavailable",
+    "de {v1}": "of {v1}",
+    "Pasaste tu presupuesto por {v1}": "You went over your budget by {v1}",
+    "Y {v1} categoría más con montos menores.": "And {v1} more category with smaller amounts.",
+    "Y {v1} categorías más con montos menores.": "And {v1} more categories with smaller amounts.",
+    "Solo yo": "Just me",
+    "Todo el hogar ({v1})": "Whole household ({v1})",
+    "Gasto": "Expense",
+    "Ingreso": "Income",
+    "Dueño": "Owner",
+    "Miembro": "Member",
+    "mensual": "monthly",
+    "irregular": "irregular",
+    "Buenos días": "Good morning",
+    "Buenas tardes": "Good afternoon",
+    "Buenas noches": "Good evening",
+    "✨ Pasar a Pro ($6.99/mes)": "✨ Upgrade to Pro ($6.99/mo)",
+    "🎵 FinZen Wrapped: Tus hábitos al desnudo": "🎵 FinZen Wrapped: your habits laid bare",
+    "• Tu categoría reina este mes fue <b>{v1}</b> con un consumo de <b>{v2}</b>.": "• Your top category this month was <b>{v1}</b> with <b>{v2}</b> spent.",
+    "• ¡Mantén la disciplina! Registrar tus movimientos eleva un 40% tu capacidad de ahorro a largo plazo.": "• Keep it up! Recording your transactions raises your long-term saving capacity by 40%.",
+    "Idioma": "Language",
+    "Supermercado": "Groceries",
+    "Restaurantes": "Restaurants",
+    "Transporte": "Transport",
+    "Suscripciones": "Subscriptions",
+    "Vivienda": "Housing",
+    "Salud": "Health",
+    "Entretenimiento": "Entertainment",
+    "Otros gastos": "Other expenses",
+    "Salario": "Salary",
+    "Otros ingresos": "Other income",
+}
+
+
+def t(es, **kw):
+    """Devuelve el texto en el idioma activo. Con kw, rellena {v1}, {v2}... como str.format."""
+    txt = EN.get(es, es) if st.session_state.get("idioma") == "en" else es
+    return txt.format(**kw) if kw else txt
+
+
+def nom_cat(nombre):
+    """Nombre de categoría para mostrar. Las categorías por defecto se traducen;
+    las que creó el usuario se muestran tal cual. En la base de datos siempre se
+    guarda el nombre original."""
+    return t(str(nombre))
+
+
+# ============================================================
 # NOTA SOBRE INSTALACIÓN COMO APP (PWA)
 # ------------------------------------------------------------
 # Streamlit Cloud trae su PROPIO sistema de "Agregar a pantalla de inicio"
@@ -489,13 +742,13 @@ CATEGORIAS_DEFECTO = [
 ]
 
 REGLAS_CATEGORIZACION = {
-    "Supermercado": ["walmart", "soriana", "chedraui", "supermercado", "costco", "la comer", "aurrera", "exito", "carulla", "éxito"],
-    "Restaurantes": ["restaurante", "starbucks", "mcdonald", "uber eats", "rappi", "cafe", "café", "domino", "restaurant", "sushi"],
-    "Transporte": ["uber", "cabify", "didi", "gasolina", "gasolinera", "metro", "camion", "taxi", "transmilenio", "peaje"],
+    "Supermercado": ["walmart", "soriana", "chedraui", "supermercado", "costco", "la comer", "aurrera", "exito", "carulla", "éxito", "grocery", "groceries", "supermarket"],
+    "Restaurantes": ["restaurante", "starbucks", "mcdonald", "uber eats", "rappi", "cafe", "café", "domino", "restaurant", "sushi", "coffee", "pizza", "burger", "lunch", "dinner"],
+    "Transporte": ["uber", "cabify", "didi", "gasolina", "gasolinera", "metro", "camion", "taxi", "transmilenio", "peaje", "gas station", "fuel", "parking", "toll"],
     "Suscripciones": ["netflix", "spotify", "disney", "hbo", "amazon prime", "youtube premium", "icloud", "chatgpt"],
-    "Vivienda": ["renta", "hipoteca", "luz", "agua", "gas natural", "predial", "mantenimiento", "arriendo", "internet"],
-    "Salud": ["farmacia", "doctor", "hospital", "seguro medico", "seguro médico", "dentista", "eps"],
-    "Entretenimiento": ["cine", "boletos", "concierto", "videojuego", "steam", "playstation"],
+    "Vivienda": ["renta", "hipoteca", "luz", "agua", "gas natural", "predial", "mantenimiento", "arriendo", "internet", "mortgage", "electricity", "utilities"],
+    "Salud": ["farmacia", "doctor", "hospital", "seguro medico", "seguro médico", "dentista", "eps", "pharmacy", "clinic", "dentist"],
+    "Entretenimiento": ["cine", "boletos", "concierto", "videojuego", "steam", "playstation", "movie", "movies", "concert"],
 }
 
 # ============================================================
@@ -611,10 +864,12 @@ def dinero_md(valor_cop, decimales=0):
     return dinero(valor_cop, decimales).replace("$", "\\$")
 
 MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+MESES_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 def mes_es(periodo):
-    """Nombre del mes en español (strftime depende del idioma del servidor)."""
-    return f"{MESES_ES[periodo.month - 1]} {periodo.year}"
+    """Nombre del mes en el idioma activo (strftime depende del idioma del servidor)."""
+    nombres = MESES_EN if st.session_state.get("idioma") == "en" else MESES_ES
+    return f"{nombres[periodo.month - 1]} {periodo.year}"
 
 def icono_categoria(nombre):
     return ICONOS_CATEGORIA.get(str(nombre), "🏷️")
@@ -689,7 +944,7 @@ def cargar_fred_csv(series_id, years=None):
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def cargar_contexto_economico():
+def cargar_contexto_economico(idioma="es"):
     """Evalúa los 3 modelos y devuelve (señales_activas, detalle). Fuente: FRED,
     dato público de gobierno de EE.UU. — sin restricción de licencia."""
     señales, detalle = 0, []
@@ -703,24 +958,24 @@ def cargar_contexto_economico():
             prob = (0.5 * (1 + math.erf((-0.5333 - 0.6330 * spread) / math.sqrt(2)))) * 100
             activo = prob >= 30
             señales += int(activo)
-            detalle.append(("Modelo NY Fed (curva de rendimientos)", prob, activo,
-                             f"{prob:.0f}% prob. de recesión en 12 meses — LÍDER, con rezago de 6-24 meses"))
+            detalle.append((t("Modelo NY Fed (curva de rendimientos)"), prob, activo,
+                             t("{v1:.0f}% prob. de recesión en 12 meses — LÍDER, con rezago de 6-24 meses", v1=prob)))
 
     sahm = cargar_fred_csv("SAHMREALTIME", years=2)
     if sahm is not None and not sahm.empty:
         valor = sahm["SAHMREALTIME"].iloc[-1]
         activo = valor >= 0.50
         señales += int(activo)
-        detalle.append(("Regla de Sahm (empleo)", valor, activo,
-                         f"{valor:.2f}pp sobre el mínimo de 12 meses — CASI COINCIDENTE, confirma no anticipa"))
+        detalle.append((t("Regla de Sahm (empleo)"), valor, activo,
+                         t("{v1:.2f}pp sobre el mínimo de 12 meses — CASI COINCIDENTE, confirma no anticipa", v1=valor)))
 
     recprob = cargar_fred_csv("RECPROUSM156N", years=2)
     if recprob is not None and not recprob.empty:
         valor = recprob["RECPROUSM156N"].iloc[-1]
         activo = valor >= 50
         señales += int(activo)
-        detalle.append(("Modelo Chauvet-Piger (actividad real)", valor, activo,
-                         f"{valor:.0f}% probabilidad — COINCIDENTE, sin usar precios de mercado"))
+        detalle.append((t("Modelo Chauvet-Piger (actividad real)"), valor, activo,
+                         t("{v1:.0f}% probabilidad — COINCIDENTE, sin usar precios de mercado", v1=valor)))
 
     return señales, detalle
 
@@ -793,7 +1048,7 @@ def generar_resumen_mensual(df_tx, df_cat, periodo_mes):
         if anterior > 0:
             cambio = (monto / anterior - 1) * 100
             if cambio >= 25:
-                recomendaciones.append(f"{icono_categoria(cat)} **{cat}** subió {cambio:.0f}% respecto al mes anterior (de {dinero(anterior)} a {dinero(monto)}). Vale la pena revisar qué cambió.")
+                recomendaciones.append(t("{v1} **{v2}** subió {v3:.0f}% respecto al mes anterior (de {v4} a {v5}). Vale la pena revisar qué cambió.", v1=icono_categoria(cat), v2=nom_cat(cat), v3=cambio, v4=dinero(anterior), v5=dinero(monto)))
 
     # 2. Categorías que superaron su presupuesto asignado
     if not df_cat.empty:
@@ -802,23 +1057,23 @@ def generar_resumen_mensual(df_tx, df_cat, periodo_mes):
             gastado = gasto_por_categoria.get(fila["name"], 0)
             if gastado > fila["presupuesto_mensual"]:
                 exceso = gastado - fila["presupuesto_mensual"]
-                recomendaciones.append(f"{icono_categoria(fila['name'])} Te pasaste del presupuesto de **{fila['name']}** por {dinero(exceso)}.")
+                recomendaciones.append(t("{v1} Te pasaste del presupuesto de **{v2}** por {v3}.", v1=icono_categoria(fila['name']), v2=nom_cat(fila['name']), v3=dinero(exceso)))
 
     # 3. Regla 50/30/20 como referencia (no como obligación)
     if total_ingreso > 0:
         pct_gasto = (total_gasto / total_ingreso) * 100
         if tasa_ahorro < 0.20:
-            recomendaciones.append(f"Ahorraste {tasa_ahorro*100:.0f}% de tus ingresos. La referencia común (regla 50/30/20) sugiere apuntar a 20% — no es obligatorio, pero es un buen punto de comparación.")
+            recomendaciones.append(t("Ahorraste {v1:.0f}% de tus ingresos. La referencia común (regla 50/30/20) sugiere apuntar a 20% — no es obligatorio, pero es un buen punto de comparación.", v1=tasa_ahorro*100))
 
     # 4. Recurrentes/suscripciones detectadas hasta ese mes
     recurrentes = detectar_recurrentes(df[df["mes"] <= periodo_mes], gasto_cats)
     if recurrentes:
         total_recurrente = sum(r["monto_promedio"] for r in recurrentes)
         if total_recurrente / max(total_gasto, 1) > 0.15:
-            recomendaciones.append(f"Tus cargos recurrentes suman ~{dinero(total_recurrente)}/mes — más del 15% de tu gasto total. Revisa la pestaña 🔍 Auditoría para ver cuáles siguen valiendo la pena.")
+            recomendaciones.append(t("Tus cargos recurrentes suman ~{v1}/mes — más del 15% de tu gasto total. Revisa la pestaña 🔍 Auditoría para ver cuáles siguen valiendo la pena.", v1=dinero(total_recurrente)))
 
     if not recomendaciones:
-        recomendaciones.append("Sin alertas puntuales este mes — tus categorías se mantuvieron parecidas al mes anterior y dentro de presupuesto. 🎉")
+        recomendaciones.append(t("Sin alertas puntuales este mes — tus categorías se mantuvieron parecidas al mes anterior y dentro de presupuesto. 🎉"))
 
     return {
         "periodo": periodo_mes,
@@ -1180,11 +1435,22 @@ def cargar_metas(email):
 # ============================================================
 restaurar_sesion_desde_url()
 
-st.sidebar.markdown("### FinZen")
+st.sidebar.markdown(t("### FinZen"))
 
-st.sidebar.markdown("#### Moneda")
+_idioma_sel = st.sidebar.radio(
+    "Idioma / Language", ["Español", "English"],
+    index=0 if st.session_state["idioma"] == "es" else 1,
+    horizontal=True, label_visibility="collapsed", key="selector_idioma",
+)
+_idioma_nuevo = "es" if _idioma_sel == "Español" else "en"
+if _idioma_nuevo != st.session_state["idioma"]:
+    st.session_state["idioma"] = _idioma_nuevo
+    st.query_params["lang"] = _idioma_nuevo
+    st.rerun()
+
+st.sidebar.markdown(t("#### Moneda"))
 moneda_nueva = st.sidebar.radio(
-    "Ver importes en",
+    t("Ver importes en"),
     ["COP", "USD"],
     index=0 if st.session_state["moneda"] == "COP" else 1,
     horizontal=True,
@@ -1195,26 +1461,26 @@ if moneda_nueva != st.session_state["moneda"]:
     st.rerun()
 
 if tc_usd_cop:
-    etiqueta_fecha = fecha_fx.strftime("%d/%m %H:%M UTC") if fecha_fx is not None and not pd.isna(fecha_fx) else "fecha no disponible"
-    st.sidebar.caption(f"1 USD ≈ {tc_usd_cop:,.2f} COP · actualizado {etiqueta_fecha}")
+    etiqueta_fecha = fecha_fx.strftime("%d/%m %H:%M UTC") if fecha_fx is not None and not pd.isna(fecha_fx) else t("fecha no disponible")
+    st.sidebar.caption(t("1 USD ≈ {v1:,.2f} COP · actualizado {v2}", v1=tc_usd_cop, v2=etiqueta_fecha))
     if fuente_fx and "mercado" in fuente_fx.lower():
-        st.sidebar.caption("Fuente: Yahoo Finance — se actualiza con la frecuencia real del mercado de divisas, similar al conversor de Google. Para decisiones donde el centavo importe, verifica en tu banco.")
+        st.sidebar.caption(t("Fuente: Yahoo Finance — se actualiza con la frecuencia real del mercado de divisas, similar al conversor de Google. Para decisiones donde el centavo importe, verifica en tu banco."))
     else:
-        st.sidebar.caption("Fuente de respaldo (ExchangeRate-API) — se actualiza ~1 vez al día, no en tiempo real. Se usó porque la fuente principal no respondió en este momento.")
+        st.sidebar.caption(t("Fuente de respaldo (ExchangeRate-API) — se actualiza ~1 vez al día, no en tiempo real. Se usó porque la fuente principal no respondió en este momento."))
 else:
-    st.sidebar.caption(f"⚠️ 1 USD ≈ {TASA_RESPALDO_NO_EN_VIVO:,.2f} COP (tasa de respaldo fija — ninguna fuente en línea respondió en este momento, este valor puede estar desactualizado)")
+    st.sidebar.caption(t("⚠️ 1 USD ≈ {v1:,.2f} COP (tasa de respaldo fija — ninguna fuente en línea respondió en este momento, este valor puede estar desactualizado)", v1=TASA_RESPALDO_NO_EN_VIVO))
 
 if not db_connected:
-    st.sidebar.warning("⚠️ Sin conexión a base de datos. Configura Supabase en Secrets.")
+    st.sidebar.warning(t("⚠️ Sin conexión a base de datos. Configura Supabase en Secrets."))
 elif not st.session_state["user"]:
-    st.sidebar.markdown("#### Inicia sesión o crea tu cuenta")
-    correo = st.sidebar.text_input("Correo")
-    clave = st.sidebar.text_input("Contraseña", type="password")
-    acepta_terminos = st.sidebar.checkbox("Acepto los Términos y Aviso de Privacidad.")
+    st.sidebar.markdown(t("#### Inicia sesión o crea tu cuenta"))
+    correo = st.sidebar.text_input(t("Correo"))
+    clave = st.sidebar.text_input(t("Contraseña"), type="password")
+    acepta_terminos = st.sidebar.checkbox(t("Acepto los Términos y Aviso de Privacidad."))
 
     c1, c2 = st.sidebar.columns(2)
     with c1:
-        if st.button("Entrar", key="login_btn", type="primary"):
+        if st.button(t("Entrar"), key="login_btn", type="primary"):
             if correo and clave:
                 if supabase:
                     # CORREGIDO: antes había una excepción que dejaba entrar al
@@ -1239,69 +1505,69 @@ elif not st.session_state["user"]:
                         guardar_sesion_en_url(session_obj)
                         st.rerun()
                     else:
-                        st.sidebar.error("Credenciales inválidas.")
+                        st.sidebar.error(t("Credenciales inválidas."))
                 else:
-                    st.sidebar.error("Sin conexión a base de datos.")
+                    st.sidebar.error(t("Sin conexión a base de datos."))
             else:
-                st.sidebar.error("Ingresa correo y contraseña.")
+                st.sidebar.error(t("Ingresa correo y contraseña."))
     with c2:
-        if st.button("Crear cuenta", key="signup_btn"):
+        if st.button(t("Crear cuenta"), key="signup_btn"):
             if not acepta_terminos:
-                st.sidebar.error("Debes aceptar los Términos.")
+                st.sidebar.error(t("Debes aceptar los Términos."))
             elif correo and clave:
                 try:
                     res = supabase.auth.sign_up({"email": correo, "password": clave})
                     if res.user:
-                        st.sidebar.success("Cuenta creada. Ahora inicia sesión.")
+                        st.sidebar.success(t("Cuenta creada. Ahora inicia sesión."))
                     else:
-                        st.sidebar.error("Error al registrar.")
+                        st.sidebar.error(t("Error al registrar."))
                 except Exception as e:
-                    st.sidebar.error(f"Error: {e}")
+                    st.sidebar.error(t("Error: {v1}", v1=e))
             else:
-                st.sidebar.error("Ingresa correo y contraseña.")
+                st.sidebar.error(t("Ingresa correo y contraseña."))
 else:
     if st.session_state["foto_perfil"]:
         st.sidebar.image(st.session_state["foto_perfil"], width=80)
 
     nombre_actual = st.session_state.get("nombre_usuario") or st.session_state["user"].split("@")[0]
-    st.sidebar.markdown(f"### Hola, **{nombre_actual}**")
+    st.sidebar.markdown(t("### Hola, **{v1}**", v1=nombre_actual))
     st.sidebar.caption(st.session_state["user"])
 
     if es_administrador():
         badge = '<span class="admin-badge">ADMIN</span>'
     elif APP_GRATIS_TEMPORALMENTE:
-        badge = '<span class="pro-badge">🎉 ACCESO COMPLETO GRATIS</span>'
+        badge = f'<span class="pro-badge">{t("🎉 ACCESO COMPLETO GRATIS")}</span>'
     elif st.session_state["plan"] == "pro":
         badge = '<span class="pro-badge">PRO</span>'
     else:
-        badge = '<span class="free-badge">GRATIS</span>'
+        badge = f'<span class="free-badge">{t("GRATIS")}</span>'
 
-    st.sidebar.markdown(f"Rol: {badge}", unsafe_allow_html=True)
+    st.sidebar.markdown(t("Rol: {v1}", v1=badge), unsafe_allow_html=True)
 
-    with st.sidebar.expander("👤 Perfil Profesional y Seguridad"):
-        nuevo_nombre = st.text_input("Nombre de visualización", value=st.session_state.get("nombre_usuario", ""))
-        nueva_foto = st.text_input("URL de foto de perfil", value=st.session_state.get("foto_perfil", ""))
+    with st.sidebar.expander(t("👤 Perfil Profesional y Seguridad")):
+        nuevo_nombre = st.text_input(t("Nombre de visualización"), value=st.session_state.get("nombre_usuario", ""))
+        nueva_foto = st.text_input(t("URL de foto de perfil"), value=st.session_state.get("foto_perfil", ""))
 
         st.markdown("---")
-        st.markdown("#### Cambiar Contraseña")
-        pass_nueva = st.text_input("Nueva contraseña", type="password", key="pass_nue")
+        st.markdown(t("#### Cambiar Contraseña"))
+        pass_nueva = st.text_input(t("Nueva contraseña"), type="password", key="pass_nue")
 
-        if st.button("Actualizar datos de perfil"):
+        if st.button(t("Actualizar datos de perfil")):
             ok_perfil, err_perfil = guardar_perfil(st.session_state["user"], nuevo_nombre, nueva_foto)
             if ok_perfil:
                 st.session_state["nombre_usuario"] = nuevo_nombre
                 st.session_state["foto_perfil"] = nueva_foto
             else:
-                st.error(f"No se pudo guardar el perfil: {err_perfil}")
+                st.error(t("No se pudo guardar el perfil: {v1}", v1=err_perfil))
 
             if pass_nueva and supabase:
                 try:
                     supabase.auth.update_user({"password": pass_nueva})
-                    st.success("Contraseña y perfil actualizados.")
+                    st.success(t("Contraseña y perfil actualizados."))
                 except Exception as e:
-                    st.error(f"Error al cambiar la contraseña: {e}")
+                    st.error(t("Error al cambiar la contraseña: {v1}", v1=e))
             elif ok_perfil:
-                st.success("Perfil actualizado con éxito.")
+                st.success(t("Perfil actualizado con éxito."))
             st.rerun()
 
     # El botón de pago solo se muestra si se desactiva APP_GRATIS_TEMPORALMENTE
@@ -1311,13 +1577,13 @@ else:
 <a href="{STRIPE_PAYMENT_LINK}" target="_blank"
 style="background:{PINO};color:white;padding:9px 12px;border-radius:10px;
 text-decoration:none;font-weight:700;display:block;text-align:center;margin-top:10px;">
-✨ Pasar a Pro ($6.99/mes)
+{t('✨ Pasar a Pro ($6.99/mes)')}
 </a>
 """,
             unsafe_allow_html=True,
         )
 
-    if st.sidebar.button("Cerrar sesión", key="logout_btn"):
+    if st.sidebar.button(t("Cerrar sesión"), key="logout_btn"):
         try:
             supabase.auth.sign_out()
         except Exception:
@@ -1336,25 +1602,25 @@ nombre_mostrado = st.session_state.get("nombre_usuario") or (st.session_state["u
 def obtener_saludo():
     hora = pd.Timestamp.now().hour
     if hora < 12:
-        return "Buenos días"
+        return t("Buenos días")
     if hora < 19:
-        return "Buenas tardes"
-    return "Buenas noches"
+        return t("Buenas tardes")
+    return t("Buenas noches")
 
 _saludo_txt = obtener_saludo() + (f", {html.escape(nombre_mostrado)}" if nombre_mostrado else "")
-_tasa_txt = (f"1 USD = {tasa_usd_cop():,.2f} COP" if tc_usd_cop else "Tipo de cambio no disponible")
+_tasa_txt = (f"1 USD = {tasa_usd_cop():,.2f} COP" if tc_usd_cop else t("Tipo de cambio no disponible"))
 st.markdown(
     f"""
 <div class="encabezado">
 <span class="saludo">{_saludo_txt}</span>
-<span class="tasa">Viendo en {st.session_state["moneda"]} · {_tasa_txt}</span>
+<span class="tasa">{t("Viendo en {v1} · {v2}", v1=st.session_state["moneda"], v2=_tasa_txt)}</span>
 </div>
 """,
     unsafe_allow_html=True,
 )
 
 if not st.session_state["user"]:
-    st.info("Inicia sesión o crea tu cuenta gratis en el menú lateral para empezar. En el celular, ábrelo con la flecha de arriba a la izquierda.")
+    st.info(t("Inicia sesión o crea tu cuenta gratis en el menú lateral para empezar. En el celular, ábrelo con la flecha de arriba a la izquierda."))
     st.stop()
 
 email = st.session_state["user"]
@@ -1365,10 +1631,10 @@ hogar = obtener_hogar(email) if supabase else None
 # TABS PRINCIPALES (Con Admin condicional)
 # ============================================================
 tabs_nombres = [
-    "Resumen", "Registrar", "Contexto", "Presupuesto", "Metas", "Auditoría", "Aprender", "Hogar", "Legal"
+    t("Resumen"), t("Registrar"), t("Contexto"), t("Presupuesto"), t("Metas"), t("Auditoría"), t("Aprender"), t("Hogar"), t("Legal")
 ]
 if es_administrador():
-    tabs_nombres.append("Admin")
+    tabs_nombres.append(t("Admin"))
 
 tabs = st.tabs(tabs_nombres)
 tab1, tab2, tab_macro, tab3, tab4, tab5, tab6, tab7, tab8 = tabs[:9]
@@ -1380,7 +1646,10 @@ df_metas_todo = cargar_metas(email)
 
 vista_hogar = False
 if hogar and es_pro:
-    vista_hogar = st.radio("Viendo:", ["Solo yo", f"Todo el hogar ({hogar['nombre']})"], horizontal=True) != "Solo yo"
+    vista_hogar = st.radio(
+        t("Viendo:"), ["solo", "hogar"], horizontal=True,
+        format_func=lambda v: t("Solo yo") if v == "solo" else t("Todo el hogar ({v1})", v1=hogar["nombre"]),
+    ) != "solo"
 
 if vista_hogar:
     df_tx = df_tx_todo[df_tx_todo["household_id"] == hogar["id"]] if not df_tx_todo.empty else df_tx_todo
@@ -1401,7 +1670,7 @@ df_metas = df_metas_todo[df_metas_todo["user_email"] == email] if not df_metas_t
 with tab1:
     hoy = pd.Timestamp.today()
     if df_tx.empty:
-        st.info("Aún no tienes movimientos registrados.")
+        st.info(t("Aún no tienes movimientos registrados."))
     else:
         df_tx = df_tx.copy()
         df_tx["mes"] = df_tx["fecha"].dt.to_period("M")
@@ -1417,16 +1686,16 @@ with tab1:
         if resumen_mes_cerrado:
             ya_visto = obtener_ultimo_resumen_visto(email)
             if ya_visto != str(mes_cerrado):
-                st.markdown(f"### Así te fue en {mes_es(mes_cerrado)}")
+                st.markdown(t("### Así te fue en {v1}", v1=mes_es(mes_cerrado)))
                 with st.container():
                     c1, c2, c3 = st.columns(3)
-                    c1.metric("Gastaste", dinero(resumen_mes_cerrado["total_gasto"]))
-                    c2.metric("Ingresaste", dinero(resumen_mes_cerrado["total_ingreso"]))
-                    c3.metric("Ahorraste", f"{resumen_mes_cerrado['tasa_ahorro']*100:.0f}%")
-                    st.markdown("#### Qué puedes mejorar")
+                    c1.metric(t("Gastaste"), dinero(resumen_mes_cerrado["total_gasto"]))
+                    c2.metric(t("Ingresaste"), dinero(resumen_mes_cerrado["total_ingreso"]))
+                    c3.metric(t("Ahorraste"), f"{resumen_mes_cerrado['tasa_ahorro']*100:.0f}%")
+                    st.markdown(t("#### Qué puedes mejorar"))
                     for rec in resumen_mes_cerrado["recomendaciones"]:
                         st.markdown(f"- {rec}")
-                    if st.button("Entendido, marcar como visto", key="marcar_resumen_visto", type="primary"):
+                    if st.button(t("Entendido, marcar como visto"), key="marcar_resumen_visto", type="primary"):
                         marcar_resumen_visto(email, str(mes_cerrado))
                         st.rerun()
                 st.divider()
@@ -1461,24 +1730,24 @@ with tab1:
 
         # ── Bloque principal: la respuesta a "¿cuánto puedo gastar?" ──
         if total_ingreso <= 0:
-            apoyo = "Registra tus ingresos de este mes y aquí verás cuánto te queda para gastar."
+            apoyo = t("Registra tus ingresos de este mes y aquí verás cuánto te queda para gastar.")
             barra = ""
             nota = ""
         elif balance < 0:
-            apoyo = f"Tus gastos superan tus ingresos por {dinero(abs(balance))}. Mira abajo en qué categorías puedes recortar."
+            apoyo = t("Tus gastos superan tus ingresos por {v1}. Mira abajo en qué categorías puedes recortar.", v1=dinero(abs(balance)))
             barra = '<div class="pista"><span style="width:100%"></span></div>'
-            nota = "Gastaste más del 100% de lo que ingresó este mes."
+            nota = t("Gastaste más del 100% de lo que ingresó este mes.")
         else:
-            apoyo = f"Te alcanza para unos {dinero(por_dia)} al día durante los {dias_restantes} días que quedan del mes."
+            apoyo = t("Te alcanza para unos {v1} al día durante los {v2} días que quedan del mes.", v1=dinero(por_dia), v2=dias_restantes)
             uso_pct = min(100, max(0, total_gasto / total_ingreso * 100))
             barra = f'<div class="pista"><span style="width:{uso_pct:.0f}%"></span></div>'
-            nota = f"Has usado {uso_pct:.0f}% de tus ingresos del mes."
+            nota = t("Has usado {v1:.0f}% de tus ingresos del mes.", v1=uso_pct)
             if reservado > 0:
-                nota += f" Ya descontamos {dinero(reservado)} que reservaste en tus presupuestos."
+                nota += " " + t("Ya descontamos {v1} que reservaste en tus presupuestos.", v1=dinero(reservado))
         # Todo en una sola línea: una línea en blanco dentro del HTML rompería el bloque en Markdown.
         bloque_disponible = (
             '<div class="disponible">'
-            '<div class="etiqueta">Disponible este mes</div>'
+            f'<div class="etiqueta">{t("Disponible este mes")}</div>'
             f'<div class="cifra">{dinero(dinero_libre_real)}</div>'
             f'<div class="apoyo">{apoyo}</div>'
             f'{barra}'
@@ -1488,17 +1757,17 @@ with tab1:
         st.markdown(bloque_disponible, unsafe_allow_html=True)
 
         m1, m2, m3 = st.columns(3)
-        m1.metric("Ingresos del mes", dinero(total_ingreso))
-        m2.metric("Gastos del mes", dinero(total_gasto))
-        m3.metric("Balance", dinero(balance), delta="A favor" if balance >= 0 else "En contra", delta_color="normal" if balance >= 0 else "inverse")
+        m1.metric(t("Ingresos del mes"), dinero(total_ingreso))
+        m2.metric(t("Gastos del mes"), dinero(total_gasto))
+        m3.metric(t("Balance"), dinero(balance), delta=t("A favor") if balance >= 0 else t("En contra"), delta_color="normal" if balance >= 0 else "inverse")
 
         tasa_ahorro = balance / total_ingreso if total_ingreso > 0 else 0
 
         col_cat, col_ahorro = st.columns([1.5, 1])
         with col_cat:
-            st.markdown("#### En qué se fue tu plata")
+            st.markdown(t("#### En qué se fue tu plata"))
             if gasto_por_cat.empty:
-                st.caption("Todavía no hay gastos este mes. Cuando registres uno, aparecerá aquí.")
+                st.caption(t("Todavía no hay gastos este mes. Cuando registres uno, aparecerá aquí."))
             else:
                 tope = float(gasto_por_cat.max()) or 1.0
                 filas = ""
@@ -1507,32 +1776,32 @@ with tab1:
                     pres = presupuesto_por_cat.get(nombre_cat, 0.0)
                     pasado = pres > 0 and valor_cat > pres
                     color_barra = TEJA if pasado else color
-                    detalle = f"de {dinero(pres)}" if pres > 0 else ""
-                    aviso = f'<div class="aviso">Pasaste tu presupuesto por {dinero(valor_cat - pres)}</div>' if pasado else ""
+                    detalle = t("de {v1}", v1=dinero(pres)) if pres > 0 else ""
+                    aviso = f'<div class="aviso">{t("Pasaste tu presupuesto por {v1}", v1=dinero(valor_cat - pres))}</div>' if pasado else ""
                     filas += (
-                        f'<div class="fila-cat"><div class="linea"><b>{icono_categoria(nombre_cat)} {html.escape(str(nombre_cat))}</b>'
+                        f'<div class="fila-cat"><div class="linea"><b>{icono_categoria(nombre_cat)} {html.escape(nom_cat(nombre_cat))}</b>'
                         f'<span>{dinero(valor_cat)} {detalle}</span></div>'
                         f'<div class="pista"><span style="width:{valor_cat / tope * 100:.0f}%;background:{color_barra}"></span></div>{aviso}</div>'
                     )
                 st.markdown(filas, unsafe_allow_html=True)
                 if len(gasto_por_cat) > 6:
-                    st.caption(f"Y {len(gasto_por_cat) - 6} " + ("categoría más" if len(gasto_por_cat) - 6 == 1 else "categorías más") + " con montos menores.")
+                    st.caption(t("Y {v1} categoría más con montos menores." if len(gasto_por_cat) - 6 == 1 else "Y {v1} categorías más con montos menores.", v1=len(gasto_por_cat) - 6))
 
         with col_ahorro:
-            st.markdown("#### Tu ahorro del mes")
+            st.markdown(t("#### Tu ahorro del mes"))
             if total_ingreso <= 0:
-                st.caption("Registra tus ingresos para calcular cuánto estás ahorrando.")
+                st.caption(t("Registra tus ingresos para calcular cuánto estás ahorrando."))
             else:
                 meta_ahorro = 0.20
                 # la barra va de 0 a 40% de ahorro; la marca negra señala la meta del 20%
                 relleno = min(100.0, max(0.0, tasa_ahorro / 0.40 * 100))
                 if tasa_ahorro >= meta_ahorro:
-                    mensaje = "Vas por encima del 20% que recomienda la regla 50/30/20. Buen ritmo."
+                    mensaje = t("Vas por encima del 20% que recomienda la regla 50/30/20. Buen ritmo.")
                 elif tasa_ahorro > 0:
                     faltan = (meta_ahorro - tasa_ahorro) * 100
-                    mensaje = f"Te faltan {faltan:.0f} puntos para llegar al 20% que recomienda la regla 50/30/20."
+                    mensaje = t("Te faltan {v1:.0f} puntos para llegar al 20% que recomienda la regla 50/30/20.", v1=faltan)
                 else:
-                    mensaje = "Este mes no quedó ahorro. Revisa las categorías de la izquierda para encontrar dónde recortar."
+                    mensaje = t("Este mes no quedó ahorro. Revisa las categorías de la izquierda para encontrar dónde recortar.")
                 st.markdown(
                     f"""
 <div class="ahorro">
@@ -1544,53 +1813,53 @@ with tab1:
                     unsafe_allow_html=True,
                 )
 
-        with st.expander("Ver el resumen de otro mes"):
+        with st.expander(t("Ver el resumen de otro mes")):
             meses_disponibles = sorted(df_tx["mes"].unique(), reverse=True)
             if meses_disponibles:
-                mes_elegido = st.selectbox("Mes", meses_disponibles, format_func=mes_es, key="selector_mes_resumen")
+                mes_elegido = st.selectbox(t("Mes"), meses_disponibles, format_func=mes_es, key="selector_mes_resumen")
                 resumen_elegido = generar_resumen_mensual(df_tx, df_cat, mes_elegido)
                 if resumen_elegido:
                     c1, c2, c3 = st.columns(3)
-                    c1.metric("Gastaste", dinero(resumen_elegido["total_gasto"]))
-                    c2.metric("Ingresaste", dinero(resumen_elegido["total_ingreso"]))
-                    c3.metric("Ahorraste", f"{resumen_elegido['tasa_ahorro']*100:.0f}%")
-                    st.markdown("**Recomendaciones de ese mes:**")
+                    c1.metric(t("Gastaste"), dinero(resumen_elegido["total_gasto"]))
+                    c2.metric(t("Ingresaste"), dinero(resumen_elegido["total_ingreso"]))
+                    c3.metric(t("Ahorraste"), f"{resumen_elegido['tasa_ahorro']*100:.0f}%")
+                    st.markdown(t("**Recomendaciones de ese mes:**"))
                     for rec in resumen_elegido["recomendaciones"]:
                         st.markdown(f"- {rec}")
                 else:
-                    st.caption("Sin datos suficientes para ese mes.")
+                    st.caption(t("Sin datos suficientes para ese mes."))
 
 # ============================================================
 # TAB 2: REGISTRAR MOVIMIENTO
 # ============================================================
 with tab2:
-    st.subheader("Registrar un movimiento")
+    st.subheader(t("Registrar un movimiento"))
     with st.form("form_transaccion", clear_on_submit=True):
         c1, c2 = st.columns(2)
         with c1:
-            fecha_tx = st.date_input("Fecha", value=date.today())
-            tipo_tx = st.radio("Tipo", ["Gasto", "Ingreso"], horizontal=True)
+            fecha_tx = st.date_input(t("Fecha"), value=date.today())
+            tipo_tx = st.radio(t("Tipo"), ["Gasto", "Ingreso"], horizontal=True, format_func=t)
         with c2:
-            monto_tx = st.number_input(f"Monto ({st.session_state['moneda']})", min_value=0.0, step=10.0)
-            descripcion_tx = st.text_input("Descripción", placeholder="Ej: supermercado, Uber, Netflix")
+            monto_tx = st.number_input(t("Monto ({v1})", v1=st.session_state['moneda']), min_value=0.0, step=10.0)
+            descripcion_tx = st.text_input(t("Descripción"), placeholder=t("Ej: supermercado, Uber, Netflix"))
 
         tipo_categoria = "gasto" if tipo_tx == "Gasto" else "ingreso"
         categorias_disponibles = df_cat[df_cat["tipo"] == tipo_categoria]["name"].tolist() if not df_cat.empty else []
         sugerida = auto_categorizar(descripcion_tx) if tipo_tx == "Gasto" else "Salario"
         indice_sugerido = categorias_disponibles.index(sugerida) if sugerida in categorias_disponibles else 0
 
-        categoria_tx = st.selectbox("Categoría", categorias_disponibles or ["Otros gastos"], index=indice_sugerido)
+        categoria_tx = st.selectbox(t("Categoría"), categorias_disponibles or ["Otros gastos"], index=indice_sugerido, format_func=nom_cat)
         compartir_tx = False
         if hogar and es_pro:
-            compartir_tx = st.checkbox(f"Compartir con mi hogar ({hogar['nombre']})")
+            compartir_tx = st.checkbox(t("Compartir con mi hogar ({v1})", v1=hogar['nombre']))
 
-        guardar = st.form_submit_button("Guardar movimiento", type="primary")
+        guardar = st.form_submit_button(t("Guardar movimiento"), type="primary")
 
     if guardar:
         if not supabase:
-            st.error("Sin conexión a base de datos.")
+            st.error(t("Sin conexión a base de datos."))
         elif monto_tx <= 0:
-            st.error("El monto debe ser mayor que 0.")
+            st.error(t("El monto debe ser mayor que 0."))
         else:
             monto_cop = a_cop(monto_tx)
             signo = -1 if tipo_tx == "Gasto" else 1
@@ -1606,17 +1875,17 @@ with tab2:
                 registro["household_id"] = hogar["id"]
             try:
                 supabase.table("transactions").insert(registro).execute()
-                st.success("Movimiento guardado con éxito.")
+                st.success(t("Movimiento guardado con éxito."))
                 st.cache_data.clear()
                 st.rerun()
             except Exception as e:
-                st.error(f"Error al guardar: {e}")
+                st.error(t("Error al guardar: {v1}", v1=e))
 
     st.divider()
-    st.markdown("#### Movimientos recientes")
-    st.caption(f"Los montos se muestran y se editan en **{st.session_state['moneda']}** (tu moneda seleccionada arriba). Edita fecha, categoría, descripción o monto directo en la tabla, o elimina una fila con 🗑️ — luego dale **Guardar cambios**.")
+    st.markdown(t("#### Movimientos recientes"))
+    st.caption(t("Los montos se muestran y se editan en **{v1}** (tu moneda seleccionada arriba). Edita fecha, categoría, descripción o monto directo en la tabla, o elimina una fila con 🗑️ — luego dale **Guardar cambios**.", v1=st.session_state['moneda']))
     if df_tx.empty:
-        st.caption("Sin movimientos todavía.")
+        st.caption(t("Sin movimientos todavía."))
     else:
         todas_categorias_tabla = df_cat["name"].tolist() if not df_cat.empty else []
         decimales_moneda = 2 if st.session_state["moneda"] == "USD" else 0
@@ -1633,15 +1902,15 @@ with tab2:
             column_order=["fecha", "categoria", "descripcion", "monto"],
             column_config={
                 "id": None,
-                "fecha": st.column_config.DateColumn("Fecha"),
-                "categoria": st.column_config.SelectboxColumn("Categoría", options=todas_categorias_tabla),
-                "descripcion": st.column_config.TextColumn("Descripción"),
-                "monto": st.column_config.NumberColumn(f"Monto ({st.session_state['moneda']})", format=f"%.{decimales_moneda}f", help="Negativo = gasto, positivo = ingreso"),
+                "fecha": st.column_config.DateColumn(t("Fecha")),
+                "categoria": st.column_config.SelectboxColumn(t("Categoría"), options=todas_categorias_tabla),
+                "descripcion": st.column_config.TextColumn(t("Descripción")),
+                "monto": st.column_config.NumberColumn(t("Monto ({v1})", v1=st.session_state['moneda']), format=f"%.{decimales_moneda}f", help=t("Negativo = gasto, positivo = ingreso")),
             },
             num_rows="dynamic", use_container_width=True, hide_index=True, key="editor_movimientos_tab2",
         )
 
-        if st.button("Guardar cambios", key="btn_guardar_editor_tx"):
+        if st.button(t("Guardar cambios"), key="btn_guardar_editor_tx"):
             ids_originales = set(df_editable["id"])
             ids_editados = set(df_editado["id"].dropna())
             eliminados = ids_originales - ids_editados
@@ -1676,9 +1945,9 @@ with tab2:
                         errores.append(str(e))
 
             if errores:
-                st.error(f"Algunos cambios no se pudieron guardar: {'; '.join(errores)}")
+                st.error(t("Algunos cambios no se pudieron guardar: {v1}", v1='; '.join(errores)))
             else:
-                st.success("Cambios guardados.")
+                st.success(t("Cambios guardados."))
                 st.cache_data.clear()
                 st.rerun()
 
@@ -1693,30 +1962,30 @@ with tab2:
 # más adelante, sin tener que reconstruirlo desde cero.
 
 with tab_macro:
-    st.subheader("Contexto económico")
-    st.info("A diferencia de tu presupuesto (que mide TU dinero), esto mide el contexto de la economía real usando 3 modelos públicos, académicamente validados. Es información educativa — **no es asesoría de inversión ni una predicción garantizada**. Ningún competidor de presupuesto personal (Monarch, YNAB, Copilot, Rocket Money) ofrece esto.")
+    st.subheader(t("Contexto económico"))
+    st.info(t("A diferencia de tu presupuesto (que mide TU dinero), esto mide el contexto de la economía real usando 3 modelos públicos, académicamente validados. Es información educativa — **no es asesoría de inversión ni una predicción garantizada**. Ningún competidor de presupuesto personal (Monarch, YNAB, Copilot, Rocket Money) ofrece esto."))
 
-    señales, detalle_señales = cargar_contexto_economico()
+    señales, detalle_señales = cargar_contexto_economico(st.session_state["idioma"])
 
     if not detalle_señales:
-        st.warning("No se pudo obtener el contexto económico en este momento (falla temporal al conectar con FRED). Intenta de nuevo más tarde.")
+        st.warning(t("No se pudo obtener el contexto económico en este momento (falla temporal al conectar con FRED). Intenta de nuevo más tarde."))
     else:
-        st.metric("Señales de recesión activas ahora mismo", f"{señales} / {len(detalle_señales)}")
-        st.caption("Solo es un conteo de cuántos modelos están en zona de alerta — no es una probabilidad combinada ni un índice nuevo. Cada modelo mide algo distinto (bonos, empleo, actividad real) y tiene su propio historial de aciertos y fallos.")
+        st.metric(t("Señales de recesión activas ahora mismo"), f"{señales} / {len(detalle_señales)}")
+        st.caption(t("Solo es un conteo de cuántos modelos están en zona de alerta — no es una probabilidad combinada ni un índice nuevo. Cada modelo mide algo distinto (bonos, empleo, actividad real) y tiene su propio historial de aciertos y fallos."))
 
         cols_macro = st.columns(len(detalle_señales))
         for col, (nombre, valor, activo, texto) in zip(cols_macro, detalle_señales):
             col.markdown(f"**{'🔴' if activo else '🟢'} {nombre}**")
             col.caption(texto)
 
-        st.warning("⚠️ Ningún modelo de recesión es infalible. El NY Fed puede anticipar con años de rezago variable; la Sahm confirma después de que la recesión ya empezó; el coincidente se revisa con el tiempo. Esto no reemplaza el consejo de un asesor financiero certificado.")
+        st.warning(t("⚠️ Ningún modelo de recesión es infalible. El NY Fed puede anticipar con años de rezago variable; la Sahm confirma después de que la recesión ya empezó; el coincidente se revisa con el tiempo. Esto no reemplaza el consejo de un asesor financiero certificado."))
 
         st.divider()
-        st.markdown("#### Qué significa esto para tu fondo de emergencia")
-        st.caption("Esta es la parte que ningún competidor hace: conectar la señal macro con tu situación real, no solo mostrarte un número abstracto.")
+        st.markdown(t("#### Qué significa esto para tu fondo de emergencia"))
+        st.caption(t("Esta es la parte que ningún competidor hace: conectar la señal macro con tu situación real, no solo mostrarte un número abstracto."))
 
         if df_tx.empty:
-            st.caption("Registra al menos un mes de movimientos para calcular tu gasto mensual promedio.")
+            st.caption(t("Registra al menos un mes de movimientos para calcular tu gasto mensual promedio."))
         else:
             df_tx_macro = df_tx.copy()
             df_tx_macro["mes"] = df_tx_macro["fecha"].dt.to_period("M")
@@ -1727,36 +1996,36 @@ with tab_macro:
 
             col_ahorro1, col_ahorro2 = st.columns([1, 1.3])
             with col_ahorro1:
-                ahorro_actual = st.number_input(f"¿Cuánto tienes hoy en tu fondo de emergencia? ({st.session_state['moneda']})", min_value=0.0, step=100.0, key="fondo_emergencia_input")
+                ahorro_actual = st.number_input(t("¿Cuánto tienes hoy en tu fondo de emergencia? ({v1})", v1=st.session_state['moneda']), min_value=0.0, step=100.0, key="fondo_emergencia_input")
             ahorro_actual_cop = a_cop(ahorro_actual)
 
             resultado = recomendacion_fondo_emergencia(señales, gasto_mensual_promedio, ahorro_actual_cop)
             with col_ahorro2:
                 if resultado and gasto_mensual_promedio > 0:
-                    st.metric("Meses de gastos que cubres hoy", f"{resultado['meses_cubiertos']:.1f}")
+                    st.metric(t("Meses de gastos que cubres hoy"), f"{resultado['meses_cubiertos']:.1f}")
                     if resultado["faltante"] > 0:
-                        st.markdown(f"Con **{señales} de {len(detalle_señales)}** señales activas, la referencia recomendada ahora es de **{resultado['meses_recomendados']} meses** de gastos guardados. Te faltarían aproximadamente {dinero_md(resultado['faltante'])} para llegar a eso.")
+                        st.markdown(t("Con **{v1} de {v2}** señales activas, la referencia recomendada ahora es de **{v3} meses** de gastos guardados. Te faltarían aproximadamente {v4} para llegar a eso.", v1=señales, v2=len(detalle_señales), v3=resultado['meses_recomendados'], v4=dinero_md(resultado['faltante'])))
                     else:
-                        st.success(f"Ya cubres los {resultado['meses_recomendados']} meses de referencia para el contexto actual. 🎉")
+                        st.success(t("Ya cubres los {v1} meses de referencia para el contexto actual. 🎉", v1=resultado['meses_recomendados']))
                 else:
-                    st.caption("Ingresa tu ahorro actual y registra gastos para ver el cálculo.")
-            st.caption("La cifra de 'meses recomendados' es una referencia educativa común (3-6 meses de gastos), ajustada levemente según cuántas señales macro estén activas — no es una fórmula validada científicamente, es un punto de partida razonable para pensar el tema.")
+                    st.caption(t("Ingresa tu ahorro actual y registra gastos para ver el cálculo."))
+            st.caption(t("La cifra de 'meses recomendados' es una referencia educativa común (3-6 meses de gastos), ajustada levemente según cuántas señales macro estén activas — no es una fórmula validada científicamente, es un punto de partida razonable para pensar el tema."))
 
 with tab3:
-    st.subheader("Presupuesto mensual")
-    st.markdown("La premisa: **Ingresos Totales - Ahorros - Gastos Asignados = 0**. Cada unidad de dinero tiene un propósito.")
+    st.subheader(t("Presupuesto mensual"))
+    st.markdown(t("La premisa: **Ingresos Totales - Ahorros - Gastos Asignados = 0**. Cada unidad de dinero tiene un propósito."))
 
     if not es_pro:
-        st.info("✨ El Presupuesto Base Cero y gestión avanzada están en el plan Pro.")
+        st.info(t("✨ El Presupuesto Base Cero y gestión avanzada están en el plan Pro."))
     else:
-        st.markdown("#### Cuánto asignas a cada categoría")
+        st.markdown(t("#### Cuánto asignas a cada categoría"))
         if df_cat.empty:
-            st.caption("No tienes categorías creadas.")
+            st.caption(t("No tienes categorías creadas."))
         else:
             total_presupuestado = 0.0
             for _, fila in df_cat[df_cat["tipo"] == "gasto"].iterrows():
                 col1, col2, col3 = st.columns([2, 1, 0.8])
-                col1.write(f"{icono_categoria(fila['name'])} **{fila['name']}**")
+                col1.write(f"{icono_categoria(fila['name'])} **{nom_cat(fila['name'])}**")
 
                 valor_base = float(fila["presupuesto_mensual"]) if pd.notna(fila["presupuesto_mensual"]) else 0.0
                 total_presupuestado += valor_base
@@ -1769,7 +2038,7 @@ with tab3:
                 # convertir — solo una edición real genera una diferencia.
                 valor_mostrado_actual = float(round(a_moneda(valor_base), 2))
                 nuevo_valor = col2.number_input(
-                    f"Presupuesto {fila['name']}",
+                    t("Presupuesto {v1}", v1=nom_cat(fila['name'])),
                     min_value=0.0,
                     step=50.0,
                     value=valor_mostrado_actual,
@@ -1780,11 +2049,11 @@ with tab3:
                 if col3.button("🗑️", key=f"del_cat_{fila['id']}"):
                     try:
                         supabase.table("categories").delete().eq("id", fila["id"]).execute()
-                        st.success("Categoría eliminada.")
+                        st.success(t("Categoría eliminada."))
                         st.cache_data.clear()
                         st.rerun()
                     except Exception as e:
-                        st.error(f"Error: {e}")
+                        st.error(t("Error: {v1}", v1=e))
 
                 if abs(nuevo_valor - valor_mostrado_actual) > 0.001:
                     nuevo_base = a_cop(nuevo_valor)
@@ -1792,14 +2061,14 @@ with tab3:
                         supabase.table("categories").update({"presupuesto_mensual": nuevo_base}).eq("id", fila["id"]).execute()
                         st.cache_data.clear()
                     except Exception as e:
-                        st.error(f"Error: {e}")
+                        st.error(t("Error: {v1}", v1=e))
 
-            st.markdown(f"**Total asignado a gastos:** {dinero(total_presupuestado)}")
+            st.markdown(t("**Total asignado a gastos:** {v1}", v1=dinero(total_presupuestado)))
 
         st.divider()
-        st.markdown("#### Crear una categoría de gasto")
-        nueva_cat = st.text_input("Nombre de la nueva categoría")
-        if st.button("Guardar nueva categoría", key="btn_crear_cat") and nueva_cat.strip():
+        st.markdown(t("#### Crear una categoría de gasto"))
+        nueva_cat = st.text_input(t("Nombre de la nueva categoría"))
+        if st.button(t("Guardar nueva categoría"), key="btn_crear_cat") and nueva_cat.strip():
             try:
                 supabase.table("categories").insert({
                     "user_email": email,
@@ -1807,27 +2076,27 @@ with tab3:
                     "tipo": "gasto",
                     "presupuesto_mensual": 0.0
                 }).execute()
-                st.success(f"Categoría '{nueva_cat.strip()}' creada.")
+                st.success(t("Categoría '{v1}' creada.", v1=nueva_cat.strip()))
                 st.cache_data.clear()
                 st.rerun()
             except Exception as e:
-                st.error(f"Error: {e}")
+                st.error(t("Error: {v1}", v1=e))
 
 # ============================================================
 # TAB 4: METAS DE AHORRO CON GAMIFICATION Y PROYECCIONES
 # ============================================================
 with tab4:
-    st.subheader("Metas de ahorro")
-    st.markdown("Define tus propósitos (Viajes, Fondo de Emergencia, Inversiones) y visualiza exactamente cuándo los cumplirás.")
+    st.subheader(t("Metas de ahorro"))
+    st.markdown(t("Define tus propósitos (Viajes, Fondo de Emergencia, Inversiones) y visualiza exactamente cuándo los cumplirás."))
 
     if not es_pro:
-        st.info("✨ Las metas de ahorro inteligentes están disponibles en el plan Pro.")
+        st.info(t("✨ Las metas de ahorro inteligentes están disponibles en el plan Pro."))
     else:
         col_mg1, col_mg2 = st.columns([1.2, 1])
         with col_mg1:
-            st.markdown("#### Tus metas")
+            st.markdown(t("#### Tus metas"))
             if df_metas.empty:
-                st.info("Aún no has creado metas de ahorro.")
+                st.info(t("Aún no has creado metas de ahorro."))
             else:
                 for _, meta in df_metas.iterrows():
                     actual = float(meta["monto_actual"] or 0)
@@ -1843,25 +2112,25 @@ with tab4:
 
                     # Botón para abonar
                     c_abonar1, c_abonar2 = st.columns([1, 1])
-                    abono_val = c_abonar1.number_input(f"Abonar a {meta['id']}", min_value=0.0, step=10.0, key=f"abono_input_{meta['id']}", label_visibility="collapsed")
-                    if c_abonar2.button("Abonar", key=f"btn_abono_{meta['id']}"):
+                    abono_val = c_abonar1.number_input(t("Abonar a {v1}", v1=meta['id']), min_value=0.0, step=10.0, key=f"abono_input_{meta['id']}", label_visibility="collapsed")
+                    if c_abonar2.button(t("Abonar"), key=f"btn_abono_{meta['id']}"):
                         nuevo_actual = actual + a_cop(abono_val)
                         try:
                             supabase.table("savings_goals").update({"monto_actual": nuevo_actual}).eq("id", meta["id"]).execute()
-                            st.success("¡Abono registrado con éxito!")
+                            st.success(t("¡Abono registrado con éxito!"))
                             st.cache_data.clear()
                             st.rerun()
                         except Exception as e:
-                            st.error(f"Error: {e}")
+                            st.error(t("Error: {v1}", v1=e))
                     st.markdown("---")
 
         with col_mg2:
-            st.markdown("#### Crear una meta")
+            st.markdown(t("#### Crear una meta"))
             with st.form("form_meta", clear_on_submit=True):
-                titulo_meta = st.text_input("Nombre de la meta", placeholder="Ej: Viaje a Europa")
-                objetivo_meta = st.number_input(f"Monto objetivo ({st.session_state['moneda']})", min_value=0.0, step=100.0)
-                fecha_meta = st.date_input("Fecha objetivo", value=date.today())
-                crear_meta_btn = st.form_submit_button("Crear meta", type="primary")
+                titulo_meta = st.text_input(t("Nombre de la meta"), placeholder=t("Ej: Viaje a Europa"))
+                objetivo_meta = st.number_input(t("Monto objetivo ({v1})", v1=st.session_state['moneda']), min_value=0.0, step=100.0)
+                fecha_meta = st.date_input(t("Fecha objetivo"), value=date.today())
+                crear_meta_btn = st.form_submit_button(t("Crear meta"), type="primary")
 
             if crear_meta_btn:
                 if titulo_meta and objetivo_meta > 0:
@@ -1873,57 +2142,57 @@ with tab4:
                             "monto_actual": 0.0,
                             "fecha_objetivo": fecha_meta.isoformat()
                         }).execute()
-                        st.success("Meta creada con éxito.")
+                        st.success(t("Meta creada con éxito."))
                         st.cache_data.clear()
                         st.rerun()
                     except Exception as e:
-                        st.error(f"Error: {e}")
+                        st.error(t("Error: {v1}", v1=e))
                 else:
-                    st.error("Completa todos los campos correctamente.")
+                    st.error(t("Completa todos los campos correctamente."))
 
 # ============================================================
 # TAB 5: AUDITORÍA DE GASTOS HORMIGA Y SUSCRIPCIONES
 # ============================================================
 with tab5:
-    st.subheader("Gastos pequeños y cargos recurrentes")
-    st.caption("Detecta patrones reales en tus propios movimientos — no una lista fija de apps famosas. Cualquier cargo que se repita en 2+ meses con monto parecido cuenta, aunque sea un servicio que nadie más conoce.")
+    st.subheader(t("Gastos pequeños y cargos recurrentes"))
+    st.caption(t("Detecta patrones reales en tus propios movimientos — no una lista fija de apps famosas. Cualquier cargo que se repita en 2+ meses con monto parecido cuenta, aunque sea un servicio que nadie más conoce."))
 
     if df_tx.empty:
-        st.info("Registra transacciones para activar la auditoría.")
+        st.info(t("Registra transacciones para activar la auditoría."))
     else:
         gasto_cat_audit = set(df_cat[df_cat["tipo"] == "gasto"]["name"]) if not df_cat.empty else set()
         recurrentes = detectar_recurrentes(df_tx, gasto_cat_audit)
 
-        st.markdown("#### Cargos recurrentes")
+        st.markdown(t("#### Cargos recurrentes"))
         if not recurrentes:
-            st.success("✅ No se detectaron cargos recurrentes todavía (hace falta historial de al menos 2 meses por concepto).")
+            st.success(t("✅ No se detectaron cargos recurrentes todavía (hace falta historial de al menos 2 meses por concepto)."))
         else:
             total_recurrente = sum(r["monto_promedio"] for r in recurrentes)
-            st.warning(f"⚠️ Encontramos **{len(recurrentes)}** cargos recurrentes que suman ~**{dinero_md(total_recurrente)}**/mes. ¿Usas todos activamente?")
+            st.warning(t("⚠️ Encontramos **{v1}** cargos recurrentes que suman ~**{v2}**/mes. ¿Usas todos activamente?", v1=len(recurrentes), v2=dinero_md(total_recurrente)))
             for r in recurrentes:
-                etiqueta = "mensual" if r["consecutivo"] else "irregular"
-                st.markdown(f"{icono_categoria(r['categoria'])} **{r['descripcion']}** — ~{dinero(r['monto_promedio'])}/mes · visto en {r['meses_detectados']} meses ({etiqueta})")
+                etiqueta = t("mensual") if r["consecutivo"] else t("irregular")
+                st.markdown(t("{v1} **{v2}** — ~{v3}/mes · visto en {v4} meses ({v5})", v1=icono_categoria(r['categoria']), v2=r['descripcion'], v3=dinero(r['monto_promedio']), v4=r['meses_detectados'], v5=etiqueta))
 
         st.divider()
-        st.markdown("#### Gastos hormiga")
-        st.caption("Complemento por palabras clave — microcompras que suelen pasar desapercibidas aunque no sean recurrentes en el mismo concepto exacto.")
+        st.markdown(t("#### Gastos hormiga"))
+        st.caption(t("Complemento por palabras clave — microcompras que suelen pasar desapercibidas aunque no sean recurrentes en el mismo concepto exacto."))
         df_tx_audit = df_tx.copy()
-        mask_hormiga = df_tx_audit["descripcion"].astype(str).str.lower().apply(lambda x: any(p in x for p in ["cafe", "café", "snacks", "uber", "didi", "rappi"]))
+        mask_hormiga = df_tx_audit["descripcion"].astype(str).str.lower().apply(lambda x: any(p in x for p in ["cafe", "café", "snacks", "uber", "didi", "rappi", "coffee", "snack"]))
         df_hormigas = df_tx_audit[mask_hormiga]
         if not df_hormigas.empty:
             total_hormigas = df_hormigas["monto"].abs().sum()
-            st.info(f"💡 Tus microcompras en cafeterías, transporte exprés o plataformas de entrega suman **{dinero_md(total_hormigas)}** este periodo.")
+            st.info(t("💡 Tus microcompras en cafeterías, transporte exprés o plataformas de entrega suman **{v1}** este periodo.", v1=dinero_md(total_hormigas)))
         else:
-            st.caption("Sin microcompras detectadas por palabra clave todavía.")
+            st.caption(t("Sin microcompras detectadas por palabra clave todavía."))
 
 # ============================================================
 # TAB 6: EDUCACIÓN FINANCIERA (SPOTIFY WRAPPED Y CONSEJOS)
 # ============================================================
 with tab6:
-    st.subheader("Aprende y revisa tu mes")
-    st.caption("Resumen narrativo y principios clave para transformar tu relación con el dinero.")
+    st.subheader(t("Aprende y revisa tu mes"))
+    st.caption(t("Resumen narrativo y principios clave para transformar tu relación con el dinero."))
 
-    st.markdown("#### Tu mes en una mirada")
+    st.markdown(t("#### Tu mes en una mirada"))
     hoy = pd.Timestamp.today()
     if not df_tx.empty:
         df_t_wrap = df_tx.copy()
@@ -1941,23 +2210,23 @@ with tab6:
             st.markdown(
                 f"""
                 <div class="consejo-card consejo-bueno">
-                    <b>🎵 FinZen Wrapped: Tus hábitos al desnudo</b><br>
-                    • Tu categoría reina este mes fue <b>{cat_reina}</b> con un consumo de <b>{dinero(monto_reina)}</b>.<br>
-                    • ¡Mantén la disciplina! Registrar tus movimientos eleva un 40% tu capacidad de ahorro a largo plazo.
+                    <b>{t('🎵 FinZen Wrapped: Tus hábitos al desnudo')}</b><br>
+                    {t('• Tu categoría reina este mes fue <b>{v1}</b> con un consumo de <b>{v2}</b>.', v1=nom_cat(cat_reina), v2=dinero(monto_reina))}<br>
+                    {t('• ¡Mantén la disciplina! Registrar tus movimientos eleva un 40% tu capacidad de ahorro a largo plazo.')}
                 </div>
                 """,
                 unsafe_allow_html=True
             )
         else:
-            st.info("Registra gastos este mes para desbloquear tu Wrapped financiero personalizado.")
+            st.info(t("Registra gastos este mes para desbloquear tu Wrapped financiero personalizado."))
 
     st.divider()
-    st.markdown("#### Conceptos clave")
+    st.markdown(t("#### Conceptos clave"))
     conceptos = [
-        ("Regla 50/30/20", "50% necesidades básicas, 30% deseos/estilo de vida, 20% ahorro e inversión."),
-        ("Fondo de Emergencia", "Colchón intocable de 3 a 6 meses de gastos esenciales ante imprevistos."),
-        ("Interés Compuesto", "El crecimiento exponencial del dinero cuando los rendimientos se reinvierten con el tiempo."),
-        ("Presupuesto Base Cero", "Asignar un propósito exacto a cada unidad monetaria que ingresa (Ingresos - Gastos - Ahorros = 0).")
+        (t("Regla 50/30/20"), t("50% necesidades básicas, 30% deseos/estilo de vida, 20% ahorro e inversión.")),
+        (t("Fondo de Emergencia"), t("Colchón intocable de 3 a 6 meses de gastos esenciales ante imprevistos.")),
+        (t("Interés Compuesto"), t("El crecimiento exponencial del dinero cuando los rendimientos se reinvierten con el tiempo.")),
+        (t("Presupuesto Base Cero"), t("Asignar un propósito exacto a cada unidad monetaria que ingresa (Ingresos - Gastos - Ahorros = 0)."))
     ]
     for titulo, texto in conceptos:
         with st.expander(titulo):
@@ -1967,35 +2236,35 @@ with tab6:
 # TAB 7: MI HOGAR
 # ============================================================
 with tab7:
-    st.subheader("Mi hogar")
+    st.subheader(t("Mi hogar"))
     if not es_pro:
-        st.info("✨ Los hogares compartidos están disponibles en el plan Pro.")
+        st.info(t("✨ Los hogares compartidos están disponibles en el plan Pro."))
     elif not hogar:
-        st.markdown("#### Crea un espacio compartido")
-        nombre_hogar = st.text_input("Nombre del hogar", placeholder="Ej: Familia Pérez")
-        if st.button("Crear hogar") and nombre_hogar.strip():
+        st.markdown(t("#### Crea un espacio compartido"))
+        nombre_hogar = st.text_input(t("Nombre del hogar"), placeholder=t("Ej: Familia Pérez"))
+        if st.button(t("Crear hogar")) and nombre_hogar.strip():
             ok, err = crear_hogar(email, nombre_hogar.strip())
             if ok:
-                st.success("Hogar creado con éxito.")
+                st.success(t("Hogar creado con éxito."))
                 st.cache_data.clear()
                 st.rerun()
             else:
-                st.error(f"Error: {err}")
+                st.error(t("Error: {v1}", v1=err))
     else:
         st.markdown(f"#### {hogar['nombre']}")
-        st.write("**Miembros actuales:**")
+        st.write(t("**Miembros actuales:**"))
         for m in hogar["miembros"]:
-            st.write(f"- {m['user_email']} ({'Dueño' if m['role']=='owner' else 'Miembro'})")
+            st.write(f"- {m['user_email']} ({t('Dueño') if m['role']=='owner' else t('Miembro')})")
 
 # ============================================================
 # TAB 8: LEGAL
 # ============================================================
 with tab8:
-    st.subheader("Legal y privacidad")
-    with st.expander("📄 Términos de Servicio"):
-        st.markdown(f"**Última actualización:** {date.today().strftime('%d/%m/%Y')}\n\nFinZen es una herramienta de organización financiera personal sin carácter de asesoría de inversión profesional.")
-    with st.expander("🔒 Aviso de Privacidad"):
-        st.markdown("Tus datos están protegidos. Contáctanos en: **minatobrasil6@gmail.com**")
+    st.subheader(t("Legal y privacidad"))
+    with st.expander(t("📄 Términos de Servicio")):
+        st.markdown(t("**Última actualización:** {v1}\n\nFinZen es una herramienta de organización financiera personal sin carácter de asesoría de inversión profesional.", v1=date.today().strftime('%d/%m/%Y')))
+    with st.expander(t("🔒 Aviso de Privacidad")):
+        st.markdown(t("Tus datos están protegidos. Contáctanos en: **minatobrasil6@gmail.com**"))
 
 # ============================================================
 # PANEL DE ADMINISTRADOR (EXCLUSIVO minatobrasil6@gmail.com)
@@ -2006,20 +2275,19 @@ with tab8:
 # ============================================================
 if es_administrador() and tab_admin is not None:
     with tab_admin:
-        st.subheader("Panel de administración")
-        st.markdown(f"Bienvenido, administrador **{CORREO_ADMIN}**.")
+        st.subheader(t("Panel de administración"))
+        st.markdown(t("Bienvenido, administrador **{v1}**.", v1=CORREO_ADMIN))
         col_a, col_b = st.columns(2)
-        col_a.metric("Base de Datos", "Conectada" if db_connected else "Modo Demo")
-        col_b.metric("Tasa de Cambio", f"1 USD = {tasa_usd_cop():,.2f} COP")
+        col_a.metric(t("Base de Datos"), t("Conectada") if db_connected else t("Modo Demo"))
+        col_b.metric(t("Tasa de Cambio"), t("1 USD = {v1:,.2f} COP", v1=tasa_usd_cop()))
 
         st.divider()
-        if st.button("Limpiar caché de la aplicación"):
+        if st.button(t("Limpiar caché de la aplicación")):
             st.cache_data.clear()
-            st.success("Caché limpiada correctamente.")
+            st.success(t("Caché limpiada correctamente."))
 
 # ============================================================
 # PIE DE PÁGINA
 # ============================================================
 st.divider()
-st.caption(f"FinZen · Moneda activa: {st.session_state['moneda']}")
-
+st.caption(t("FinZen · Moneda activa: {v1}", v1=st.session_state['moneda']))
